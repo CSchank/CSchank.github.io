@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Thunder and Leafs playoff watch</title>
+<meta name="description" content="Unofficial playoff odds and rooting guide for the Oklahoma City Thunder and Toronto Maple Leafs, 2026-27.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{--blue:#0072b5;--black:#080c11;--navy:#0b2036;--line:#2b4258;--yel:#fdbb30;--org:#ff5a36;--soft:#b9c8d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--black);color:#fff;color-scheme:dark;font:500 16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.in{max-width:1080px;margin:auto}
+h1,h2,.n{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:34px;margin-bottom:6px}p{margin:0 0 14px;max-width:66ch}.soft{color:var(--soft)}
+button{font:600 16px Barlow,system-ui,sans-serif;color:#fff;background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:6px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}.seg [aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#000}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+:root[data-team=TOR]{--blue:#0a3a8c;--black:#060b16;--navy:#0b1d42;--line:#2f456f;--yel:#a9dcff;--soft:#bccbe4}
+#team{margin-bottom:18px}@media(max-width:480px){#day .g .t button{font-size:20px;padding-inline:9px}.g{grid-template-columns:minmax(0,1fr) 70px!important}}#team button{font:700 20px/1 "Barlow Condensed",sans-serif}
+</style></head><body>
+<style>
+.top{background:var(--blue)}.top h1{font-size:32px}.top .seg button{border-color:#fff8}.top .seg [aria-pressed=true]{border-color:var(--yel)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 48px;align-items:end;margin-top:22px}
+#pct{font-size:clamp(104px,22vw,176px);line-height:.82;color:var(--yel)}#say{font-size:19px;margin:14px 0 0}
+#seeds{display:flex;align-items:flex-end;gap:5px;height:210px}
+#seeds div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center;font-size:14px;font-weight:600}
+#seeds i{display:block;border-radius:3px 3px 0 0;min-height:2px;margin-bottom:4px;transition:height .3s}
+.zone{display:grid;grid-template-columns:6fr 4fr 2fr;gap:5px;font-size:14px;margin-top:4px}.zone span{border-top:3px solid;padding-top:4px}
+@media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}#seeds{height:150px}}
+</style>
+<header class="band top"><div class="in">
+<div class="seg" id="team" role="group" aria-label="Team"></div><h1 id="ttl"></h1><p id="rec" style="margin:4px 0 2px"></p><p id="live" aria-live="polite" style="margin:0 0 16px;font-size:15px"></p>
+<div class="seg" id="goals" role="group" aria-label="Goal"></div>
+<div class="hero"><div><div class="n" id="pct">–</div><p id="say" aria-live="polite"></p></div>
+<div><p id="hl" style="margin-bottom:8px"></p><div id="seeds"></div>
+<div class="zone" id="zone"></div></div></div>
+</div></header>
+
+<style>
+#days{display:flex;gap:8px;padding:4px 4px 12px}#days button{flex:none;text-align:center;line-height:1.25}
+#days [aria-pressed=true]{background:var(--blue);border-color:var(--blue)}#days small{display:block;font-size:13px;font-weight:500}
+.g{border-top:1px solid var(--line);padding:16px 0;display:grid;grid-template-columns:minmax(0,1fr) 84px;gap:8px 14px;align-items:center}
+.g .t{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g .t button{position:relative;font:700 23px/1.1 "Barlow Condensed",sans-serif;text-align:left;padding:9px 12px;min-height:62px}
+.t small{display:block;font:500 13px/1.3 Barlow,sans-serif;margin-top:3px}.t .root{background:var(--yel);border-color:var(--yel);color:#000}
+.t .won{box-shadow:inset 0 0 0 3px #fff}.t .root.won{box-shadow:inset 0 0 0 3px #000,0 0 0 2px #fff}.t .lost{opacity:.5}
+.t button:disabled{cursor:default}
+.g p{margin:0;font-size:15px;color:var(--soft);grid-column:1/-1}.sw{text-align:right}.sw b{font:700 30px/1 "Barlow Condensed",sans-serif;display:block}.sw span{font-size:13px;color:var(--soft)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px}
+#whatif{position:sticky;top:8px;z-index:3;background:var(--org);color:#000;padding:10px 14px;border-radius:6px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:14px;font-weight:600}
+#whatif button{color:#000;border-color:#000}[hidden]{display:none!important}
+</style>
+<section class="band"><div class="in">
+<h2>Who to root for</h2>
+<p class="soft" id="intro"></p>
+<div id="whatif" hidden><span></span><button id="clear">Clear my picks</button></div>
+<div id="flat" hidden><p style="margin:0 0 12px"></p><button id="zero" style="margin-bottom:14px">Reset strength slider</button></div><div class="scroll"><div id="days"></div></div><div id="day" class="two"></div>
+</div></section>
+
+<style>
+.nv{background:var(--navy)}.ctl{display:flex;flex-wrap:wrap;gap:10px 24px;margin:14px 0}
+.b{display:grid;grid-template-columns:64px minmax(0,1fr) 62px;gap:4px 12px;padding:11px 0;border-top:1px solid var(--line);align-items:center}
+.b strong{font:700 21px/1.15 "Barlow Condensed",sans-serif}.b .soft{font-size:14px}.b .v{text-align:right;font:700 24px/1 "Barlow Condensed",sans-serif}
+.bar{height:8px;background:#ffffff1c;border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--yel);border-radius:4px}
+</style>
+<section class="band nv"><div class="in">
+<h2>Games that matter most</h2>
+<p class="soft">Each number is the gap between your goal's odds after the good result and after the bad one, in percentage points.</p>
+<div class="ctl"><div class="seg" id="who" role="group" aria-label="Which games"></div><div class="seg" id="sort" role="group" aria-label="Order"></div></div>
+<div id="big" class="two"></div><button id="more" style="margin-top:16px"></button>
+</div></section>
+
+<style>#riv .bar i{background:var(--org)}#riv .b{grid-template-columns:minmax(0,1fr) 62px}</style>
+<section class="band"><div class="in">
+<h2>The rivals</h2><p class="soft" id="rivs"></p>
+<div id="riv" class="two"></div>
+</div></section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:32px 56px}.set h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
+input[type=range]{width:100%;height:44px;accent-color:var(--yel)}#refresh{background:var(--yel);border-color:var(--yel);color:#000}#refresh:disabled{opacity:.6}
+details{margin-top:32px;border-top:1px solid #fff6;padding-top:12px}summary{cursor:pointer;font-weight:600;min-height:44px;padding-top:8px}.top a{color:#fff}
+</style>
+<section class="band top"><div class="in"><div class="set">
+<div><h3 id="ht"></h3><p id="hp"></p>
+<label for="adj" id="adjl"></label><input type="range" id="adj"></div>
+<div><h3>Latest results</h3><p id="asof"></p><button id="refresh">Check for scores now</button><p id="msg" aria-live="polite" style="margin-top:10px"></p>
+<button id="undo" hidden>Remove added scores</button></div></div>
+<details><summary>How the odds work</summary><p>New scores come from ESPN's public scoreboard feed when you open the page and every two minutes while it stays open. They are saved in this browser. If the feed is unavailable, the page uses saved scores, then its built-in results through December 27.</p>
+<p>The app plays out the remaining schedule 4,000 times. Each run also shifts every rival's strength a little, since form changes. To score a game, it flips only that result in every run and checks whether your goal changes. When a game barely moves the goal, "Slight" shows which result is better for the team's average finish.</p>
+<div data-for="OKC"><p>Team strength comes from scoring margins and record through December 27, adjusted for opponent and home court, then pulled toward average. Ties go to head-to-head, then conference record; ties of three or more teams are simplified. East vs. East games are left out because they can't change OKC's seed. Clippers games against East teams are simulated but not listed.</p>
+<p>Sources: <a href="https://blog.statsbench.com/nba/teams/oklahoma-city-thunder/schedule/">Statsbench</a>, <a href="https://massiveball.net/en/strength-of-schedule/">Massiveball</a>, <a href="https://www.cbssports.com/nba/teams/okc/oklahoma-city-thunder/injuries/">CBS Sports</a>.</p></div>
+<div data-for="TOR"><p>Team strength comes from goal difference and points percentage through December 27, pulled toward average. About 23% of simulated games go to overtime, where the loser still gets a point. The top three teams in each division and two wild cards make the playoffs. Ties in points use regulation and overtime wins, a simplified version of the NHL's rules. West vs. West games are left out because they can't change Toronto's place.</p>
+<p>Toronto's 2027 first-round pick is owed to Philadelphia. If it lands in the top 10, Toronto can send it to Boston instead. Either way the Leafs don't keep it, so the app never roots for a loss.</p>
+<p>Sources: <a href="https://www.hockey-reference.com/leagues/NHL_2027_games.html">Hockey-Reference</a>, <a href="https://www.foxsports.com/nhl/standings">Fox Sports</a>, <a href="https://www.prohockeyrumors.com/2026/11/explaining-the-maple-leafs-2027-first-round-pick-conditions.html">Pro Hockey Rumors</a>.</p></div>
+<p>Injuries, trades and rest days are not modelled. Unofficial fan tool, not affiliated with any team or league.</p></details>
+</div></section>
+<script>
+{
+const $=i=>document.getElementById(i),N=4000;
+const SPORT={
+OKC:{D:{"rec":{"SAS":[28,6],"LAL":[24,8],"HOU":[22,9],"MEM":[22,12],"MIN":[21,12],"DAL":[19,11],"DEN":[18,12],"OKC":[18,14],"POR":[17,15],"GSW":[16,16],"PHX":[15,16],"UTA":[9,24],"NOP":[8,25],"LAC":[6,25],"SAC":[4,26],"ORL":[17,14],"NYK":[16,16],"MIA":[20,12],"WAS":[12,21],"CHA":[13,18],"BKN":[12,20],"TOR":[12,19],"IND":[14,18],"BOS":[23,8],"CLE":[15,17],"PHI":[21,11],"MIL":[5,28],"CHI":[13,18],"ATL":[18,13],"DET":[19,13]},"conf":{"SAS":[19,3],"LAL":[17,7],"HOU":[12,5],"MEM":[14,9],"MIN":[15,9],"DAL":[12,6],"DEN":[13,8],"OKC":[12,7],"POR":[13,9],"GSW":[11,13],"PHX":[10,15],"UTA":[7,18],"NOP":[7,19],"LAC":[4,19],"SAC":[3,22]},"rt":{"SAS":7.2,"LAL":4.1,"HOU":5.8,"MEM":4.0,"MIN":4.1,"DAL":2.6,"DEN":1.3,"OKC":1.9,"POR":1.7,"GSW":-0.4,"PHX":-0.7,"UTA":-3.7,"NOP":-4.9,"LAC":-5.7,"SAC":-8.5,"ORL":0.8,"NYK":0.2,"MIA":0.7,"WAS":-4.0,"CHA":-1.3,"BKN":-2.1,"TOR":-3.2,"IND":-0.8,"BOS":4.3,"CLE":-0.2,"PHI":1.1,"MIL":-7.0,"CHI":0.4,"ATL":-0.8,"DET":3.3},"h2h":{"SAS":[1,0],"LAL":[0,1],"HOU":[1,1],"MEM":[1,0],"MIN":[1,1],"DAL":[0,1],"DEN":[1,0],"POR":[0,2],"GSW":[0,0],"PHX":[2,0],"UTA":[0,0],"NOP":[2,0],"LAC":[1,1],"SAC":[2,0]},"games":["261228DENMIN","261228PHXGSW","261228TORNOP","261229DALMIA","261229LALHOU","261229MEMSAS","261229OKCMIL","261229PORBKN","261229SACPHI","261230DETNOP","261230GSWHOU","261230PHXPHI","261230UTANYK","261231CHASAS","261231MINDEN","261231NOPLAL","261231OKCMIA","261231PHXNYK","261231SACBKN","270101HOUDAL","270101UTABOS","270101WASSAS","270102ATLDAL","270102CHILAL","270102DENNYK","270102GSWBKN","270102INDMIN","270102NOPMIA","270102OKCUTA","270102PHXSAC","270102PORBOS","270103DENDET","270103HOUCLE","270103MINSAS","270103OKCSAC","270103ORLMEM","270103TORLAL","270104NOPDAL","270104PHXBOS","270104PORNYK","270104UTABKN","270105DENPHX","270105HOUMIN","270105MIAMEM","270105SACDET","270105WASLAL","270106BKNUTA","270106GSWNYK","270106NOPPOR","270106PHIOKC","270106SASIND","270107CHADEN","270107DALPOR","270107GSWDET","270107HOUMEM","270107LALBOS","270107SACCHI","270107TORMIN","270107WASOKC","270108DALPHX","270108LALDET","270108NOPORL","270108SACNYK","270108SASMEM","270108TORUTA","270108WASMIN","270109BKNHOU","270109CLEDEN","270109GSWCHI","270109PORCHA","270110ATLSAS","270110DETUTA","270110MEMDAL","270110MIANOP","270110ORLOKC","270110PHXCHI","270110SACCHA","270111BOSHOU","270111LACLAL","270111MINCLE","270111NYKDEN","270112GSWSAC","270112MEMDAL","270112MILDEN","270112PORORL","270112UTACHI","270113GSWCHA","270113OKCHOU","270113PORLAL","270113TORPHX","270114CHIMIN","270114DENMEM","270114DETDAL","270114LALORL","270114SACLAC","270114SASNOP","270114UTACHA","270115ATLGSW","270115HOUWAS","270115INDPHX","270115OKCUTA","270115PORSAC","270116DENCHA","270116HOUDET","270116MEMCLE","270116NYKDAL","270116PHIMIN","270117DENORL","270117LALMIL","270117MIAGSW","270117NOPSAS","270117OKCPOR","270117UTASAC","270118DALOKC","270118LACPHX","270118MEMHOU","270118NYKMIN","270119DALCHA","270119DENUTA","270119MIAPOR","270119ORLGSW","270119SACLAL","270120ATLPOR","270120MINHOU","270120NOPOKC","270120PHXMEM","270120SACMIL","270120SASMIA","270120UTALAC","270121DENWAS","270121GSWLAL","270122CHAHOU","270122GSWMIL","270122LALSAC","270122NOPDAL","270122OKCMEM","270122ORLPOR","270122PHXUTA","270122SASMIN","270123DALCLE","270123DENMIL","270124DETMIN","270124GSWOKC","270124LALWAS","270124ORLHOU","270124PHXUTA","270124SASPOR","270125CHIDAL","270125DENSAC","270125MEMMIN","270125NOPCLE","270126LALOKC","270126NYKPHX","270126PORWAS","270126SASHOU","270126UTAMIL","270127BKNPHX","270127HOUNOP","270127MINDEN","270127PHISAC","270127PORGSW","270127SASCHA","270127TORDAL","270128INDLAL","270128NOPPHI","270128OKCMEM","270128UTAGSW","270128WASSAC","270129BOSPHX","270129DALDET","270129HOUORL","270129MINCHA","270130CLENOP","270130GSWSAS","270130NYKLAL","270130OKCDEN","270130UTAMEM","270131CHALAL","270131DALHOU","270131DENPOR","270131DETSAC","270131MINPHX","270131OKCCHI","270201GSWSAS","270201MILMEM","270201PHINOP","270201UTACLE","270202BOSLAL","270202DALTOR","270202DENOKC","270202LACSAS","270202ORLNOP","270202PORMIN","270203HOUUTA","270203LACGSW","270203MEMPHI","270203PHXCLE","270204BKNLAL","270204CHIOKC","270204DENDAL","270204PORCLE","270204SACMIN","270204SASORL","270204WASNOP","270205CHAGSW","270205DENLAC","270205OKCIND","270205PHXHOU","270206CHINOP","270206DALUTA","270206MEMPOR","270206MINMIA","270206SACPHX","270206SASLAL","270207ATLDEN","270207DALLAC","270207DETGSW","270207MINUTA","270207OKCNYK","270207SACHOU","270208INDNOP","270208MEMPOR","270208PHXLAL","270209BKNMIN","270209BOSDEN","270209CHIGSW","270209DALSAS","270209MILSAC","270209OKCPOR","270209UTAHOU","270210ATLNOP","270210BOSGSW","270210LALLAC","270210MEMORL","270210PHXDET","270211DALPOR","270211DENCHI","270211HOUSAC","270211INDUTA","270211OKCSAS","270212ATLPHX","270212BOSMIN","270212LALDEN","270212MEMLAC","270212NOPHOU","270213CHADAL","270213INDSAC","270213NYKGSW","270213OKCPHI","270213ORLSAS","270213PORDET","270214ATLSAC","270214CLEPHX","270214HOUDEN","270214NOPLAC","270214PORCHI","270215CHAMIN","270215DALPHI","270215GSWIND","270215MEMNYK","270215MIASAS","270215OKCORL","270215UTADET","270215WASPHX","270216LACHOU","270216LALCHI","270216PORNOP","270217DENUTA","270217GSWNOP","270217MEMSAS","270217OKCBOS","270217ORLDAL","270217PHIPHX","270217SACIND","270218LALHOU","270218MEMBOS","270218MINSAS","270218PORIND","270225CLESAC","270225GSWDAL","270225LACUTA","270225NOPPHX","270225NYKOKC","270226DENLAL","270226HOUCHA","270226MININD","270226PORDAL","270226SASMEM","270227DETOKC","270227MEMSAC","270227PHXNOP","270227UTAWAS","270228CHASAC","270228DALLAL","270228HOUMIA","270228LACPOR","270228MINBOS","270228SASDEN","270301DENBKN","270301HOUGSW","270301NOPUTA","270301PHXWAS","270302DALGSW","270302NYKMEM","270302OKCMIN","270302ORLLAL","270302PORLAC","270302SACWAS","270303DENSAS","270303HOUNOP","270303MILUTA","270303PHXBKN","270304ATLMEM","270304CLEPOR","270304DALNYK","270304GSWWAS","270304PHILAL","270304SACOKC","270305HOUSAS","270305NOPMIL","270305ORLUTA","270305PHXMIN","270305TORPOR","270306LALOKC","270306MEMNOP","270306SACLAC","270306WASUTA","270307CHIPOR","270307DENMIN","270307GSWHOU","270307LALBKN","270307SASNYK","270308LACHOU","270308MEMATL","270308MIAPHX","270308MINNOP","270308OKCDAL","270308PHIUTA","270308SACDEN","270309DALMEM","270309GSWPOR","270309ORLPHX","270309SASWAS","270310CHANOP","270310MINATL","270310PORDEN","270310SACGSW","270310TOROKC","270310UTAHOU","270311BOSMEM","270311CHIPHX","270311DALWAS","270311LALNYK","270311SASPHI","270312BOSOKC","270312DENGSW","270312LALCLE","270312NOPTOR","270312UTASAC","270313CHAPHX","270313CHIMEM","270313DALNOP","270313HOUIND","270313MINPHI","270313PORLAC","270314DENMIA","270314LALGSW","270314MINWAS","270314OKCSAS","270314SACCLE","270315DALATL","270315MEMPHX","270316BOSSAC","270316GSWCLE","270316HOUSAS","270316LACDEN","270316NOPMIN","270316OKCCHA","270316PORLAL","270317GSWMEM","270317HOUBKN","270317LALPHX","270317NYKSAC","270317OKCDAL","270317PORMIA","270317UTAATL","270318DENCLE","270318LACMEM","270318NOPCHA","270318SASBKN","270318UTAMIN","270319GSWPOR","270319LALATL","270319NOPHOU","270319PHXMIA","270319SASDAL","270319TORSAC","270320MEMOKC","270320ORLDEN","270321BKNSAC","270321BOSNOP","270321LALDAL","270321MIADEN","270321PHISAS","270321PHXPOR","270321UTATOR","270322CHISAC","270322CLEHOU","270322GSWATL","270322LACDAL","270322MEMCHA","270322MINDET","270323MIALAL","270323NYKNOP","270323PHXOKC","270323PORTOR","270323UTAPHI","270324BOSSAS","270324GSWPHI","270324INDMEM","270324MINDAL","270324NYKHOU","270324PHXOKC","270324SACATL","270324WASDEN","270325BKNDEN","270325CLELAL","270325DETHOU","270325GSWTOR","270325INDSAS","270325MEMCHI","270325MIAUTA","270326DALNOP","270326MINORL","270326OKCLAC","270326PHXMIL","270326PORPHI","270327ATLUTA","270327DETSAS","270327PORMIL","270327SACTOR","270327WASGSW","270328BKNMEM","270328CHAUTA","270328DENPHI","270328HOULAL","270328MINOKC","270328NOPBOS","270328PHXTOR","270328WASDAL","270329ATLMIN","270329BKNGSW","270329MILDAL","270329SACDEN","270329SASPHX","270330MEMLAL","270330PORHOU","270330UTAOKC","270331DALDEN","270331MILNOP","270331MINSAC","270331PHIGSW","270331PORHOU","270331SASPHX","270401OKCLAL","270402DALSAC","270402HOUMEM","270402LACSAS","270402MINGSW","270402PHXDEN","270402PORUTA","270403OKCNOP","270404DALMIN","270404DENMEM","270404HOUCHI","270404LACPHX","270404LALSAS","270404SACGSW","270404UTAPOR","270405NOPWAS","270406DENNOP","270406GSWPHX","270406LACMIN","270406LALDAL","270406MEMDET","270406SASSAC","270406UTAOKC","270407HOUSAC","270407LALMIN","270407MEMWAS","270407PORDAL","270407SASCLE","270408DENLAC","270408OKCGSW","270408UTANOP","270409HOUPOR","270409LALMIN","270409OKCGSW","270409PHXMEM","270409SACDAL","270409SASDEN","270409UTALAC","270411DALMEM","270411DENOKC","270411GSWUTA","270411LACSAC","270411LALPHX","270411MINHOU","270411NOPCHI","270411SASPOR"]},key:'okcwatch',tab:'Thunder',ttl:'Thunder playoff watch',s:'OKC',conf:'West',other:'East',hca:2,sc:6.9,nz:2.5,k:.02,cap:25,min:50,ot:0,league:'NBA',path:'basketball/nba',
+ goals:[['make','Make the playoffs','making the playoffs, counting the play-in'],['six','Skip the play-in','a top-six seed and no play-in'],['four','Home court','a top-four seed and home court in round one']],def:'six',
+ adj:[-4,10,1],unit:v=>v===1?'point':'points',ht:'Healthier Thunder',hp:'The odds rate OKC on its results so far, with Chet Holmgren and Jalen Williams out most of the season. Slide up to see what better health would do.',
+ hl:'Chance of finishing in each West seed',bars:12,zone:[['Playoffs',6],['Play-in',4],['Out',2]],
+ intro:"Yellow is the result OKC wants. The number is how far OKC's odds move between the two results. Tap any team to mark it as the winner; tap again to undo.",
+ nm:{SAS:'Spurs',LAL:'Lakers',HOU:'Rockets',MEM:'Grizzlies',MIN:'Wolves',DAL:'Mavericks',DEN:'Nuggets',OKC:'Thunder',POR:'Blazers',GSW:'Warriors',PHX:'Suns',UTA:'Jazz',NOP:'Pelicans',LAC:'Clippers',SAC:'Kings',ORL:'Magic',NYK:'Knicks',MIA:'Heat',WAS:'Wizards',CHA:'Hornets',BKN:'Nets',TOR:'Raptors',IND:'Pacers',BOS:'Celtics',CLE:'Cavaliers',PHI:'76ers',MIL:'Bucks',CHI:'Bulls',ATL:'Hawks',DET:'Pistons'},
+ fix:{GS:'GSW',NO:'NOP',NY:'NYK',SA:'SAS',UTAH:'UTA',WSH:'WAS',PHO:'PHX',BRK:'BKN',CHO:'CHA'}},
+TOR:{D:{"rec":{"CAR":[28,6,3],"NJD":[27,13,0],"OTT":[23,11,5],"FLA":[22,11,5],"MTL":[20,12,8],"TBL":[20,13,5],"BUF":[20,13,5],"NYI":[19,13,7],"NYR":[20,16,3],"BOS":[21,17,1],"WSH":[20,15,0],"CBJ":[18,18,2],"PHI":[15,18,7],"DET":[14,19,5],"PIT":[15,20,3],"TOR":[12,21,7],"EDM":[28,8,4],"MIN":[24,9,7],"VGK":[20,9,10],"COL":[22,10,5],"NSH":[20,10,8],"DAL":[22,12,3],"STL":[21,15,4],"WPG":[20,15,5],"UTA":[20,15,5],"SJS":[20,18,3],"ANA":[19,18,3],"SEA":[15,14,7],"LAK":[16,17,3],"CGY":[15,20,4],"CHI":[14,21,2],"VAN":[8,30,2]},"conf":{"CAR":[28,0],"NJD":[25,0],"OTT":[21,0],"FLA":[21,0],"MTL":[18,0],"TBL":[20,0],"BUF":[20,0],"NYI":[17,0],"NYR":[20,0],"BOS":[20,0],"WSH":[20,0],"CBJ":[14,0],"PHI":[14,0],"DET":[12,0],"PIT":[12,0],"TOR":[12,0]},"div":{"CAR":1,"NJD":1,"OTT":0,"FLA":0,"MTL":0,"TBL":0,"BUF":0,"NYI":1,"NYR":1,"BOS":0,"WSH":1,"CBJ":1,"PHI":1,"DET":0,"PIT":1,"TOR":0},"rt":{"CAR":0.786,"NJD":0.406,"OTT":0.203,"FLA":0.209,"MTL":0.006,"TBL":0.028,"BUF":0.055,"NYI":0.029,"NYR":-0.1,"BOS":0.088,"WSH":0.113,"CBJ":-0.201,"PHI":-0.198,"DET":-0.207,"PIT":-0.225,"TOR":-0.316,"EDM":0.427,"MIN":0.307,"VGK":0.169,"COL":0.386,"NSH":0.139,"DAL":0.179,"STL":0.037,"WPG":-0.005,"UTA":-0.084,"SJS":-0.277,"ANA":-0.022,"SEA":-0.123,"LAK":-0.062,"CGY":-0.446,"CHI":-0.5,"VAN":-0.736},"games":["261228BUFDET","261228CARTBL","261228FLANSH","261228WSHEDM","261229ANATOR","261229MTLCBJ","261229NYRDET","261229OTTDAL","261229PITCAR","261229SEAPHI","261229TBLNSH","261229UTANJD","261230BOSEDM","261230FLABUF","261230LAKTOR","261230NYIWSH","261231CBJWSH","261231DALNYR","261231DETCAR","261231OTTPIT","261231TBLMTL","270101ANANJD","270101NSHFLA","270101PITMIN","270101SJSPHI","270101CHIBOS","270102CARNSH","270102CBJBOS","270102DETEDM","270102FLAMTL","270102LAKNJD","270102SEANYI","270102SJSTOR","270102TBLBUF","270102WSHOTT","270103ANAPHI","270103NYRCBJ","270103PITEDM","270104BUFWPG","270104DALDET","270104LAKPHI","270104MTLCHI","270104SJSNJD","270104WSHTOR","270105BOSBUF","270105CARSTL","270105CBJNYR","270105CGYFLA","270105SEATBL","270105UTAOTT","270105VANNYI","270106COLOTT","270106LAKWSH","270106MTLBOS","270107CARPIT","270107CGYNYI","270107DETUTA","270107EDMFLA","270107NJDCBJ","270107NYRCHI","270107PHITOR","270107VANTBL","270108CBJBUF","270108SJSWSH","270108STLOTT","270109BUFCAR","270109CGYTBL","270109DETBOS","270109EDMNYI","270109MTLPIT","270109NJDCHI","270109SJSNYR","270109TORPHI","270109VANFLA","270110ANAWSH","270110PHICHI","270111EDMTBL","270111LAKNYR","270111TORWPG","270112ANANYR","270112BOSCAR","270112BUFNJD","270112CGYCBJ","270112DALOTT","270112NSHPHI","270112PITCOL","270112SEAFLA","270112WSHVGK","270113MTLNJD","270113NYIPIT","270113UTADET","270114BOSDAL","270114BUFCOL","270114MINFLA","270114NSHMTL","270114OTTWPG","270114TBLVGK","270114TORCHI","270114WSHCAR","270115CARPHI","270115EDMCBJ","270115NYIDAL","270116BUFNSH","270116CHIDET","270116FLAVGK","270116NJDNYI","270116NYRBOS","270116PHIMTL","270116TBLOTT","270116TORPIT","270116VANCBJ","270116WSHCOL","270117CARVGK","270117DETMIN","270117NYRDAL","270118BOSTBL","270118BUFMTL","270118FLAOTT","270118NYINSH","270118PITWSH","270118SEACBJ","270118TORSTL","270119DETANA","270119NJDDAL","270119NYRPHI","270119WSHMTL","270120COLBOS","270120NYIBUF","270120OTTTOR","270121BUFSEA","270121CBJCGY","270121FLACAR","270121MINDET","270121MTLSTL","270121NJDTBL","270121PHINSH","270121PITANA","270121WPGNYR","270122VGKBOS","270122WSHNYI","270123CARANA","270123DETTBL","270123MINNYR","270123MTLCGY","270123NYISEA","270123OTTCBJ","270123PHINJD","270123PITVAN","270123STLTOR","270123UTABOS","270124CBJANA","270124FLALAK","270124NJDWSH","270124WPGBUF","270125DETPIT","270125NYRSEA","270125OTTCAR","270126BOSCBJ","270126MTLCAR","270126NJDSEA","270126PHIFLA","270126PITNYI","270126TBLLAK","270126TORCGY","270127DETTOR","270127NYRFLA","270127UTABUF","270128CARNYI","270128CBJWPG","270128CGYMTL","270128EDMNJD","270128OTTBOS","270128PHILAK","270128VGKBUF","270129DETFLA","270129PITNYR","270129UTAWSH","270130BOSTOR","270130CARLAK","270130CBJDET","270130CGYNJD","270130COLBUF","270130EDMMTL","270130OTTNYR","270130PHIWPG","270130TBLNYI","270130VGKWSH","270131PITPHI","270131SEANJD","270201FLANYI","270201VANMTL","270202PITTBL","270202WSHWPG","270203BUFNYI","270203FLAWSH","270203NYRWPG","270203PHITBL","270203SEAMTL","270203VANNJD","270208TORCBJ","270209ANADET","270209CARCOL","270209OTTCBJ","270210TORBOS","270211CARMIN","270211CBJOTT","270211LAKDET","270212FLACOL","270212NYRNYI","270212TBLDAL","270213BOSCBJ","270213CARBUF","270213EDMPIT","270213FLADAL","270213MTLWSH","270213NYIMIN","270213OTTTOR","270213PHINJD","270213SJSDET","270213TBLCOL","270214MTLNYR","270214WSHUTA","270215BOSANA","270215COLCBJ","270215MINOTT","270215NYIUTA","270215NYRBUF","270215SEAPIT","270215STLPHI","270215VGKDET","270216NSHNJD","270216TBLFLA","270216TORCAR","270216VANPIT","270216WSHANA","270217CGYBOS","270217SEAOTT","270217UTACBJ","270218BUFCAR","270218DALPHI","270218DETMTL","270218FLANJD","270218NSHTOR","270218NYINYR","270218TBLANA","270218VANOTT","270218VGKCBJ","270219CARDET","270219CGYPIT","270219EDMBOS","270219WSHSJS","270220CBJNSH","270220FLAANA","270220MTLNYI","270220NJDBUF","270220PHINYR","270220TBLTOR","270221CARNYR","270221CGYOTT","270221CHINJD","270221DETBUF","270221FLASJS","270221VANBOS","270221WPGPIT","270221WSHNSH","270222CBJNYI","270222EDMOTT","270222PHIMTL","270222SEABOS","270223CHINYI","270223MINPIT","270223NJDCAR","270223TBLSJS","270223TORDET","270223WSHNYR","270224LAKMTL","270224PHIBUF","270224VGKFLA","270225BOSWSH","270225CARSJS","270225DALTBL","270225OTTDET","270225PITTOR","270226BUFOTT","270226CBJNJD","270226NYIPHI","270226NYRWSH","270226UTAFLA","270227ANAMTL","270227BOSDET","270227BUFTOR","270227CARTBL","270227CBJNYI","270227COLFLA","270227PHISJS","270228MINNJD","270228PITNYR","270228TBLUTA","270301CBJCAR","270301NYIWSH","270301SJSMTL","270301TORDET","270302BUFPIT","270302FLAUTA","270302NJDOTT","270302PHIVGK","270303LAKTBL","270303NYRBOS","270303SJSCBJ","270303TORSEA","270303WSHCAR","270304BUFSTL","270304DETNJD","270304FLAPIT","270304MTLSEA","270304NYIVGK","270304OTTBOS","270305ANATBL","270305CARTOR","270305LAKCBJ","270305NJDVGK","270305PHIDAL","270305WPGWSH","270306BOSPIT","270306BUFNYR","270306DETDAL","270306FLATOR","270306MTLVAN","270306OTTSEA","270306SJSTBL","270307ANACBJ","270307CARUTA","270307MINWSH","270307NYIPIT","270307NYRVGK","270307OTTBUF","270307PHISTL","270308BOSSEA","270308CHITBL","270308TORDAL","270309BUFVAN","270309COLPHI","270309FLANJD","270309MINCAR","270309NYIMTL","270309PITOTT","270309UTANYR","270309WPGDET","270309WSHCGY","270310CHIWSH","270310MTLBOS","270311CBJVAN","270311COLNYR","270311OTTMIN","270311PITBOS","270311TBLNJD","270311VGKPHI","270311WPGTOR","270312CARCGY","270312DETBUF","270312FLANYI","270313BOSCGY","270313CARNJD","270313CBJSJS","270313OTTMTL","270313PITWSH","270313TBLNYI","270313TORVAN","270313UTAPHI","270313VGKNYR","270314MINBUF","270314OTTVAN","270314PITDET","270315BOSNYI","270315BUFSJS","270315TORFLA","270315WSHTBL","270316ANACAR","270316CBJPIT","270316MTLFLA","270316NYROTT","270316PHIDET","270317TORTBL","270317WSHNYI","270318BUFWSH","270318DETCBJ","270318LAKCAR","270318MTLTBL","270318NJDPIT","270318NYRTOR","270318OTTFLA","270318PHIBOS","270320BUFFLA","270320DETMTL","270320NJDTOR","270320NSHBOS","270320NYIPHI","270320NYRPIT","270320OTTTBL","270320SJSCAR","270320WPGCBJ","270321NYIBUF","270321NYRWSH","270322MTLTOR","270322PITCBJ","270323BOSBUF","270323DALCAR","270323NJDPHI","270323NSHNYR","270323TBLFLA","270323WSHDET","270324DETWSH","270324MTLOTT","270325BOSOTT","270325BUFTOR","270325CARDAL","270325CBJCHI","270325FLANYR","270325PITNJD","270325STLNYI","270325TBLPHI","270326WSHBOS","270327CBJSTL","270327FLAPHI","270327MTLNJD","270327NYIDET","270327PITCAR","270327TBLNYR","270327TOROTT","270328MTLDET","270328STLBUF","270328TORWSH","270329NJDCAR","270329NYRMIN","270330BOSMTL","270330DETOTT","270330FLACBJ","270330NSHBUF","270330NYICAR","270330PHIPIT","270330TBLTOR","270330WSHCHI","270331NJDMIN","270401BUFBOS","270401FLATOR","270401MTLNYR","270401PHIWSH","270401PITNYI","270401TBLCBJ","270402DETCAR","270402NYIOTT","270403BOSTBL","270403CARNJD","270403NYRFLA","270403PITPHI","270403TORBUF","270403WSHCBJ","270404NJDFLA","270404NYIMTL","270404OTTDET","270404WSHPIT","270405BUFTBL","270405CARPHI","270405TORBOS","270406CBJWSH","270406FLAMTL","270406NJDTBL","270406NYIDET","270406NYRPIT","270407BUFBOS","270407CAROTT","270408CBJPHI","270408NJDNYI","270408OTTWSH","270408TBLMTL","270409DETPIT","270409FLABOS","270410BUFDET","270410FLACAR","270410NJDPIT","270410NYICBJ","270410NYRTOR","270410OTTMTL","270410PHIWSH","270410TBLBOS"]},key:'leafswatch',tab:'Maple Leafs',ttl:'Maple Leafs playoff watch',s:'Toronto',conf:'East',other:'West',hca:.2,sc:1.3,nz:.18,k:.02,cap:4,min:-1,ot:.23,league:'NHL',path:'hockey/nhl',
+ goals:[['make','Make the playoffs','making the playoffs'],['twelve','Top 12 in the East','finishing 12th or better in the East'],['last','Avoid last','finishing ahead of at least one other East team']],def:'last',
+ adj:[-.5,1.5,.1],unit:v=>'goals',ht:'Better Leafs',hp:'The odds rate Toronto on its results so far. Slide up to see how much better it would have to play to get back in the race.',
+ hl:'Chance of finishing in each place in the East',bars:16,zone:[['Usually in',8],['Usually out',8]],
+ intro:"Light blue is the result Toronto wants. The number is how far Toronto's odds move between the two results. Tap any team to mark it as a regulation winner; tap again to undo.",
+ nm:{ANA:'Ducks',BOS:'Bruins',BUF:'Sabres',CGY:'Flames',CAR:'Hurricanes',CHI:'Blackhawks',COL:'Avalanche',CBJ:'Blue Jackets',DAL:'Stars',DET:'Red Wings',EDM:'Oilers',FLA:'Panthers',LAK:'Kings',MIN:'Wild',MTL:'Canadiens',NSH:'Predators',NJD:'Devils',NYI:'Islanders',NYR:'Rangers',OTT:'Senators',PHI:'Flyers',PIT:'Penguins',SJS:'Sharks',SEA:'Kraken',STL:'Blues',TBL:'Lightning',TOR:'Leafs',UTA:'Mammoth',VAN:'Canucks',VGK:'Knights',WSH:'Capitals',WPG:'Jets'},
+ fix:{TB:'TBL',NJ:'NJD',SJ:'SJS',LA:'LAK',UTAH:'UTA',WAS:'WSH',MON:'MTL',VEG:'VGK',VGS:'VGK',CLB:'CBJ',CLS:'CBJ',NAS:'NSH'}}};
+let stop=null;
+const etDay=()=>{const o=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));return`${o.year}-${o.month}-${o.day}`};
+function boot(ME){
+if(stop)stop.abort();stop=new AbortController();const signal=stop.signal;
+const T=SPORT[ME],D=T.D,NM=T.nm,HCA=T.hca,NHL=T.ot>0,GOALS=T.goals;
+document.documentElement.dataset.team=ME;
+$('team').innerHTML=Object.keys(SPORT).map(k=>`<button data-team="${k}" aria-pressed="${k===ME}">${SPORT[k].tab}</button>`).join('');
+$('ttl').textContent=T.ttl;$('hl').textContent=T.hl;$('intro').textContent=T.intro;$('ht').textContent=T.ht;$('hp').textContent=T.hp;
+$('rivs').textContent=`How often each ${T.conf} team finishes ahead of ${T.s}. The closer to 50%, the more its games matter.`;
+$('zone').style.gridTemplateColumns=T.zone.map(z=>z[1]+'fr').join(' ');$('zone').innerHTML=T.zone.map(z=>`<span>${z[0]}</span>`).join('');
+document.querySelectorAll('[data-for]').forEach(e=>e.hidden=e.dataset.for!==ME);
+['min','max','step'].forEach((k,i)=>$('adj')[k]=T.adj[i]);$('refresh').disabled=false;
+const W=Object.keys(D.conf),K=W.length,O=W.indexOf(ME),ix=t=>W.indexOf(t);
+const G=D.games.map(s=>({id:s,d:'20'+s.slice(0,2)+'-'+s.slice(2,4)+'-'+s.slice(4,6),h:s.slice(6,9),a:s.slice(9,12)}));
+G.forEach(g=>{g.hi=ix(g.h);g.ai=ix(g.a);g.me=g.h===ME||g.a===ME;g.opp=g.h===ME?g.a:g.h});
+const byId=Object.fromEntries(G.map(g=>[g.id,g])),grp=W.map(t=>NHL&&D.div[t]!==D.div[ME]?1:0);
+// fixed random numbers, so a changed pick is the only thing that moves the odds
+if(!T.rnd){let s0=20261228;const rnd=()=>{s0=s0+0x6D2B79F5|0;let t=Math.imul(s0^s0>>>15,1|s0);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const lac=NHL?0:51-G.filter(g=>g.h==='LAC'||g.a==='LAC').length;
+ T.rnd={U:Float32Array.from({length:N*G.length},rnd),Z:Float32Array.from({length:N*K},()=>T.nz*Math.sqrt(-2*Math.log(1-rnd()))*Math.cos(6.2831853*rnd())),C:Float32Array.from({length:N},rnd),
+  X:Uint8Array.from({length:N},()=>{let k=0;for(let i=0;i<lac;i++)k+=rnd()<.33;return k}),V:NHL?Uint8Array.from({length:N*G.length},()=>rnd()<T.ot?1:0):new Uint8Array(N*G.length)}}
+const {U,Z,C,X,V}=T.rnd;
+const blank=()=>({goal:T.def,adj:0,picks:{},fin:{},mar:{},ot:{},miss:{},last:0});let S=blank();
+try{const o=JSON.parse(localStorage.getItem(T.key)||'{}');if(GOALS.some(g=>g[0]===o.goal))S.goal=o.goal;S.adj=Math.max(T.adj[0],Math.min(T.adj[1],+o.adj||0));
+ for(const k of['picks','fin'])for(const i in o[k]||{}){const g=byId[i];if(g&&(o[k][i]===g.h||o[k][i]===g.a))S[k][i]=o[k][i]}
+ for(const i in S.fin){const m=+o.mar?.[i];if(m)S.mar[i]=m;if(o.ot?.[i])S.ot[i]=1}for(const i in o.miss||{})if(byId[i])S.miss[i]=+o.miss[i]||0;S.last=+o.last||0}catch(e){}
+const save=()=>{try{localStorage.setItem(T.key,JSON.stringify(S));localStorage.setItem('watchteam',ME)}catch(e){}};
+const p=d=>1/(1+Math.exp(-d/T.sc));
+let LV={},RT,R,R0,day,who='me',sort='imp',all=false;
+
+function base(fin=S.fin){const w={},l={},o={},pt={},cw=W.map(t=>D.conf[t][0]),hd=W.map(t=>NHL||t===ME?0:D.h2h[t][0]-D.h2h[t][1]);
+ for(const t in D.rec){[w[t],l[t],o[t]=0]=D.rec[t]}
+ for(const id in fin){const g=byId[id],x=fin[id],y=x===g.h?g.a:g.h,e=S.ot[id];w[x]++;if(e)o[y]++;else l[y]++;
+  if(NHL){if(ix(x)>=0&&!e)cw[ix(x)]++}
+  else if(g.hi>=0&&g.ai>=0){cw[ix(x)]++;if(x===ME)hd[ix(y)]++;else if(y===ME)hd[ix(x)]--}}
+ for(const t in w)pt[t]=NHL?2*w[t]+o[t]:w[t];return{w,l,o,pt,cw,hd}}
+// each added score nudges both teams' strength toward how they just played
+function rate(){RT={...D.rt};for(const g of G){const m=S.fin[g.id]&&S.mar[g.id];if(!m)continue;const e=T.k*(Math.max(-T.cap,Math.min(T.cap,m))-(RT[g.h]-RT[g.a]+HCA));RT[g.h]+=e;RT[g.a]-=e}}
+function goalFns(){const rk=n=>(a,m)=>+(a+m<n),avg=(a,m)=>-(a+m);
+ if(NHL)return[(a,m)=>a<3||(a-3)+Math.max(0,m-3)<2?1:0,rk(12),rk(K-1),avg];
+ const opp=['DAL','DEN','POR','GSW','PHX'].reduce((a,t)=>a+RT[t],0)/5,h=p(RT[ME]+S.adj-opp+HCA),a=p(RT[ME]+S.adj-opp-HCA),pi=[h+(1-h)*h,a+(1-a)*h,h*a,a*a];
+ return[(x,y)=>{const r=x+y;return r<6?1:r<10?pi[r-6]:0},rk(6),rk(4),avg]}
+function sim(){rate();const B=base(),B0=base({}),n=G.length,rt=t=>RT[t]+(t===ME?S.adj:0),dif=G.map(g=>rt(g.h)-rt(g.a)+HCA),
+ lock=G.map(g=>{const x=S.fin[g.id]||S.picks[g.id];return x?(x===g.h?1:0):-1}),fot=G.map(g=>S.fin[g.id]?(S.ot[g.id]?1:0):S.picks[g.id]?0:-1);
+ const f=goalFns(),FT=f.map(q=>Array.from({length:K},(_,a)=>Array.from({length:K},(_,m)=>q(a,m))));
+ const hist=Array(K).fill(0),ahead=Array(K).fill(0),tot=f.map(()=>0),sw=G.map(()=>[0,0,0,0]),w=new Int16Array(K),cw=new Int16Array(K),hd=new Int16Array(K),ab=new Uint8Array(K),out=new Uint8Array(n),ot=new Uint8Array(n);let sum=0,c;
+ const WP=NHL?2:1,above=(wt,ct,ht,wo,co)=>wt!==wo?+(wt>wo):ht?+(ht<0):ct!==co?+(ct>co):+(c<.5);
+ for(let k=0;k<N;k++){c=C[k];for(let t=0;t<K;t++){w[t]=B0.pt[W[t]];cw[t]=B0.cw[t];hd[t]=B0.hd[t]}if(!NHL)w[ix('LAC')]+=X[k];
+  for(let i=0;i<n;i++){const g=G[i],H=g.hi,A=g.ai;let o=lock[i];
+   if(o<0)o=U[k*n+i]<p(dif[i]+(H<0?0:Z[k*K+H])-(A<0?0:Z[k*K+A]))?1:0;const e=fot[i]<0?V[k*n+i]:fot[i];out[i]=o;ot[i]=e;
+   const x=o?H:A,y=o?A:H;if(x>=0)w[x]+=WP;
+   if(NHL){if(x>=0&&!e)cw[x]++;if(y>=0&&e)w[y]++}else if(H>=0&&A>=0){cw[x]++;if(x===O)hd[y]++;else if(y===O)hd[x]--}}
+  const q=[0,0];for(let t=0;t<K;t++)if(t!==O){ab[t]=above(w[t],cw[t],hd[t],w[O],cw[O]);q[grp[t]]+=ab[t];ahead[t]+=ab[t]}
+  hist[q[0]+q[1]]++;sum+=w[O];for(let z=0;z<4;z++)tot[z]+=FT[z][q[0]][q[1]];
+  for(let i=0;i<n;i++){const g=G[i],H=g.hi,A=g.ai,e=out[i]?-1:1,dw=NHL?2-ot[i]:1,dc=NHL?1-ot[i]:H>=0&&A>=0?1:0;let a=q[0],m=q[1];
+   if(g.me){const eo=H===O?e:-e,v=H===O?A:H,wo=w[O]+eo*dw,co=cw[O]+eo*dc;a=m=0;
+    for(let t=0;t<K;t++)if(t!==O){const y=t===v?above(w[t]-eo*dw,cw[t]-eo*dc,NHL?0:hd[t]+2*eo,wo,co):above(w[t],cw[t],hd[t],wo,co);if(grp[t])m+=y;else a+=y}}
+   else{if(H>=0){const y=above(w[H]+e*dw,cw[H]+e*dc,hd[H],w[O],cw[O])-ab[H];if(grp[H])m+=y;else a+=y}
+    if(A>=0){const y=above(w[A]-e*dw,cw[A]-e*dc,hd[A],w[O],cw[O])-ab[A];if(grp[A])m+=y;else a+=y}}
+   if(a!==q[0]||m!==q[1])for(let z=0;z<4;z++)sw[i][z]+=(FT[z][a][m]-FT[z][q[0]][q[1]])*e}}
+ R={B,hist:hist.map(v=>v/N),ahead:ahead.map(v=>v/N),P:tot.map(v=>v/N),avg:sum/N};G.forEach((g,i)=>g.sw=sw[i].map(v=>v/N*100))}
+
+const gi=()=>GOALS.findIndex(g=>g[0]===S.goal),sw=g=>g.sw[gi()],tiny=g=>Math.abs(sw(g))<.05,
+ // when a game barely moves the chosen goal, fall back to its effect on the average finish
+ root=g=>{if(g.me)return ME;const v=tiny(g)?(Math.abs(g.sw[3])<.3?0:g.sw[3]):sw(g);return v?v>0?g.h:g.a:null};
+const pc=v=>v>.995?'>99':v<.005?'<1':Math.round(v*100)+'',num=v=>Math.abs(v).toFixed(1);
+const big=(t,s)=>`<b style="font-size:22px">${t}</b><span>${s}</span>`,lab=g=>tiny(g)?root(g)?big('Slight','edge'):big('Even','for '+T.s):`<b>${num(sw(g))}</b><span>pt swing</span>`;
+const gb=t=>NHL?R.B.pt[t]-R.B.pt[ME]:((R.B.w[t]-R.B.w[ME])-(R.B.l[t]-R.B.l[ME]))/2;
+const gap=t=>{const v=gb(t),n=Math.abs(v),q=n===.5?'half a':n,u=NHL?n===1?'point':'points':n<=1?'game':'games';return v?`${q} ${u} ${v>0?'ahead of':'behind'} ${T.s}`:`level with ${T.s}`};
+const dt=(d,o)=>new Date(d+'T12:00').toLocaleDateString('en-US',o),short={month:'short',day:'numeric'},today=etDay();
+const far=t=>{const v=R.ahead[ix(t)];return v<.02?'behind':v>.98?'ahead of':''};
+function why(g){const r=root(g);
+ if(g.me){const o=g.opp,i=ix(o);if(i<0)return NHL?'Two points for Toronto, with no East rival gaining.':'A Thunder win. No tiebreaker at stake against an East team.';
+  const v=R.B.hd[i];return`The ${NM[o]} are ${gap(o)}. `+(NHL?'Beating them in regulation also keeps them from gaining a point.':`Head-to-head tiebreaker: ${v>0?'OKC leads':v<0?NM[o]+' lead':'even'}.`)}
+ if(!r){const c=[g.h,g.a].filter(t=>ix(t)>=0);if(c.every(far))return c.map(t=>`The ${NM[t]} are too far ${far(t)} ${T.s} to matter.`).join(' ');
+  return`Either result helps ${T.s} about equally, so there is no side to pick.`}
+ const l=r===g.h?g.a:g.h,li=ix(l),ri=ix(r);
+ if(li>=0&&ri>=0)return`The ${NM[l]} are ${gap(l)}; the ${NM[r]} are ${gap(r)}. A ${NM[l]} loss helps more${NHL?', best in regulation':''}.`;
+ return li>=0?`The ${NM[l]} are ${gap(l)}, so ${NHL?'a regulation loss helps most':'any loss helps'}.`:''}
+function card(g){const r=root(g),fin=S.fin[g.id],w=fin||S.picks[g.id];
+ const b=(t,home)=>`<button data-g="${g.id}" data-t="${t}" aria-pressed="${w===t}" ${fin?'disabled':''} class="${t===r?'root':''} ${w?(w===t?'won':'lost'):''}">${NM[t]}<small>${fin?(w===t?'Won':'Lost')+(S.ot[g.id]?' in OT':''):w===t?'Your pick':(home?'Home':'Away')+(t===r?' · root for':'')}</small></button>`;
+ return`<div class="g"><div class="t">${b(g.a)}${b(g.h,1)}</div><div class="sw">${lab(g)}</div><p>${LV[g.id]&&!fin?`<b style="color:#fff">Live: ${LV[g.id]}</b><br>`:''}${why(g)}</p></div>`}
+const rec=t=>`${R.B.w[t]}-${R.B.l[t]}${NHL?'-'+R.B.o[t]:''}`;
+function draw(){const i=gi(),B=R.B,x=$('days').parentNode.scrollLeft;
+ const val=t=>NHL?B.pt[t]*100+B.cw[ix(t)]:B.w[t]/(B.w[t]+B.l[t]),place=[...W].sort((a,b)=>val(b)-val(a)).indexOf(ME)+1,ord=n=>n+(n>3&&n<21?'th':['th','st','nd','rd'][n%10]||'th');
+ $('rec').textContent=`${rec(ME)}${NHL?` (${B.pt[ME]} points)`:''}, ${ord(place)} in the ${T.conf}. On pace for about ${Math.round(R.avg)} ${NHL?'points':'wins'}. Playoff odds: ${pc(R.P[0])}%.`;
+ $('goals').innerHTML=GOALS.map(g=>`<button data-goal="${g[0]}" aria-pressed="${g[0]===S.goal}">${g[1]}</button>`).join('');
+ $('pct').textContent=pc(R.P[i])+'%';$('say').textContent=`chance of ${GOALS[i][2]}.`;
+ const nb=T.bars,H=nb<K?[...R.hist.slice(0,nb-1),R.hist.slice(nb-1).reduce((a,b)=>a+b,0)]:R.hist,m=Math.max(...H),col=k=>NHL?k<8?'var(--yel)':'#fff':k<6?'var(--yel)':k<10?'#fff':'var(--org)';
+ $('seeds').style.fontSize='13px';$('seeds').innerHTML=H.map((v,k)=>`<div style="font-size:${nb>12?13:14}px">${v>=.005?Math.round(v*100)+(nb>12?'':'%'):''}<i style="height:${v/m*72}%;background:${col(k)}"></i>${nb<K&&k===nb-1?nb+'+':k+1}</div>`).join('');
+ $('hl').textContent=T.hl+(nb>12?', in percent':'');
+ const np=Object.keys(S.picks).length;$('whatif').hidden=!np;$('whatif').firstElementChild.textContent=`With your ${np} ${np===1?'pick':'picks'}: ${pc(R.P[i])}% ${GOALS[i][1].toLowerCase().replace('east','East')}, from ${pc((R0||R.P)[i])}%`;
+ const ex=R.P[i]>.95||R.P[i]<.05;$('flat').hidden=!ex;$('flat').firstElementChild.textContent=`${T.s}'s odds for this goal are ${R.P[i]>.5?'already':'only'} ${pc(R.P[i])}%${S.adj?', with the strength slider moved':''}, so single games barely move them. Try a different goal at the top${S.adj?', or reset the slider':''}.`;$('zero').hidden=!S.adj;
+ const ds=[...new Set(G.map(g=>g.d))],open=ds.filter(d=>d>=today||G.some(g=>g.d===d&&!S.fin[g.id]));
+ if(!day)day=ds.find(d=>d>=today&&G.some(g=>g.d===d&&!S.fin[g.id]))||ds[ds.length-1];
+ $('days').innerHTML=open.map(d=>`<button data-day="${d}" aria-pressed="${d===day}">${d===today?'Today':dt(d,{weekday:'short'})}<small>${dt(d,short)}</small></button>`).join('');
+ $('day').innerHTML=G.filter(g=>g.d===day).sort((a,b)=>b.me-a.me||Math.abs(sw(b))-Math.abs(sw(a))||Math.abs(b.sw[3])-Math.abs(a.sw[3])).map(card).join('');
+ $('who').innerHTML=[['me',T.tab+' games'],['riv','Other games']].map(x=>`<button data-who="${x[0]}" aria-pressed="${x[0]===who}">${x[1]}</button>`).join('');
+ $('sort').innerHTML=[['imp','Biggest first'],['date','By date']].map(x=>`<button data-sort="${x[0]}" aria-pressed="${x[0]===sort}">${x[1]}</button>`).join('');
+ let L=G.filter(g=>g.me===(who==='me')&&!S.fin[g.id]);const mx=Math.max(...L.map(g=>Math.abs(sw(g))),.01),tt=L.length;
+ L.sort((a,b)=>sort==='imp'?Math.abs(sw(b))-Math.abs(sw(a))||Math.abs(b.sw[3])-Math.abs(a.sw[3]):a.d<b.d?-1:a.d>b.d?1:0);const cap=who==='me'?tt:40;L=L.slice(0,all?cap:10);
+ $('big').innerHTML=L.map(g=>{const r=root(g),t=g.me?(g.h===ME?'vs. ':'at ')+NM[g.opp]:r?`${NM[r]} over ${NM[r===g.h?g.a:g.h]}`:`${NM[g.a]} at ${NM[g.h]}`,pr=p((g.h===ME?HCA:-HCA)+RT[ME]+S.adj-RT[g.opp]);
+  return`<div class="b"><span class="soft">${dt(g.d,short)}</span><div><strong>${t}</strong>${g.me?`<span class="soft"> · ${Math.round(pr*100)}% to win</span>`:''}<div class="bar"><i style="width:${Math.abs(sw(g))/mx*100}%"></i></div></div><span class="v"${tiny(g)?' style="font-size:16px"':''}>${tiny(g)?root(g)?'Slight':'Even':num(sw(g))}</span></div>`}).join('');
+ $('more').hidden=tt<=10;$('more').textContent=all?'Show top 10':cap<tt?'Show 40':`Show all ${tt}`;
+ $('riv').innerHTML=W.map((t,k)=>[t,R.ahead[k]]).filter(x=>x[0]!==ME).sort((a,b)=>b[1]-a[1]).map(([t,v])=>{const left=G.filter(g=>g.me&&g.opp===t&&!S.fin[g.id]).length,q=gap(t);
+  return`<div class="b"><div><strong>${NM[t]} ${rec(t)}</strong><div class="soft">${q[0].toUpperCase()+q.slice(1)} · ${left} left vs. ${T.s}</div><div class="bar"><i style="width:${v*100}%"></i></div></div><span class="v">${pc(v)}%</span></div>`}).join('');
+ const av=+Math.abs(S.adj).toFixed(1);$('adj').value=S.adj;$('adjl').textContent=av?`${T.s} ${av} ${T.unit(av)} a game ${S.adj>0?'better':'worse'} than so far`:`${T.s} as it has played so far`;
+ const nf=Object.keys(S.fin).length,due=G.filter(g=>g.d<today&&!S.fin[g.id]).length;
+ $('asof').textContent=`Built with results through December 27, 2026${nf?`, plus ${nf} added since`:''}. ${due?`${due} past ${due===1?'game has':'games have'} no score yet and ${due===1?'is':'are'} still being simulated.`:''}`;$('undo').hidden=!nf;
+ $('days').parentNode.scrollLeft=x}
+const run=()=>{if(Object.keys(S.picks).length){const k=S.picks;S.picks={};sim();R0=R.P;S.picks=k}sim();draw();save()};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.team){if(d.team!==ME){$('days').parentNode.scrollLeft=0;boot(d.team)}}
+ else if(d.goal){S.goal=d.goal;draw();save()}else if(d.day){day=d.day;draw()}
+ else if(d.g){if(S.picks[d.g]===d.t)delete S.picks[d.g];else S.picks[d.g]=d.t;run();document.querySelector(`[data-g="${d.g}"][data-t="${d.t}"]`)?.focus({preventScroll:true})}
+ else if(d.who){who=d.who;all=false;draw()}else if(d.sort){sort=d.sort;draw()}
+ else if(b.id==='more'){all=!all;draw()}else if(b.id==='zero'){S.adj=0;run()}else if(b.id==='clear'){S.picks={};run()}
+ else if(b.id==='undo'){S.fin={};S.mar={};S.ot={};S.miss={};S.last=Date.now();say('Showing built-in results through December 27.');run()}},{signal});
+let tm;$('adj').addEventListener('input',e=>{S.adj=+e.target.value;clearTimeout(tm);tm=setTimeout(()=>{if(!signal.aborted)run()},120)},{signal});
+const say=t=>{if(!signal.aborted){$('live').textContent=t;$('msg').textContent=t}};
+const thru=()=>{const f=G.filter(g=>S.fin[g.id]);return f.length?dt(f[f.length-1].d,short):'December 27'};
+// record a final score; returns false if it doesn't look like one
+const put=(g,hs,as,ot)=>{if(!(hs>T.min&&as>T.min)||hs===as||S.fin[g.id])return false;S.fin[g.id]=hs>as?g.h:g.a;S.mar[g.id]=hs-as;if(NHL&&ot)S.ot[g.id]=1;delete S.picks[g.id];delete S.miss[g.id];return true};
+run();
+// ---- live scores from ESPN's public scoreboard feed ----
+const FEED=`https://site.api.espn.com/apis/site/v2/sports/${T.path}/scoreboard?dates=`,code=a=>T.fix[a]||a;
+let busy=false;
+async function getDay(d){const c=new AbortController(),t=setTimeout(()=>c.abort(),12000);
+ try{const x=await fetch(FEED+d.replace(/-/g,''),{signal:c.signal});if(!x.ok)throw Error(x.status);const j=await x.json();
+  if(!Array.isArray(j.events))throw Error('format');
+  return j.events.map(e=>{const k=e.competitions?.[0],L=k?.competitors||[],h=L.find(t=>t.homeAway==='home'),a=L.find(t=>t.homeAway==='away'),st=(e.status||k?.status)||{},ty=st.type||{},txt=String(ty.shortDetail||'').replace(/[^\w :.,'\/-]/g,'');
+   return{d,h:code(h?.team?.abbreviation),a:code(a?.team?.abbreviation),hs:+h?.score,as:+a?.score,done:ty.completed===true,on:ty.state==='in',txt,ot:/OT|SO|shootout/i.test(txt+' '+(ty.altDetail||''))||+(st.period||0)>3}})}
+ finally{clearTimeout(t)}}
+async function check(){if(busy||signal.aborted)return;if(etDay()!==today){boot(ME);return}
+ const due=G.filter(g=>g.d<=today&&!S.fin[g.id]);
+ if(!due.length){LV={};say(`Scores are up to date through ${thru()}.`);return}
+ busy=true;$('refresh').disabled=true;
+ const days=[...new Set(due.map(g=>g.d))],ev=[];let bad=0,at=0;
+ await Promise.all(Array.from({length:6},async()=>{while(at<days.length){const d=days[at++];try{ev.push(...await getDay(d))}catch(e){bad++}}}));
+ busy=false;if(signal.aborted)return;$('refresh').disabled=false;
+ let n=0;const live={},rest=[];
+ for(const e of ev){const g=due.find(g=>g.d===e.d&&g.h===e.h&&g.a===e.a);
+  if(!g){if(e.done)rest.push(e);continue}
+  if(e.done){if(put(g,e.hs,e.as,e.ot))n++}else if(e.on)live[g.id]=`${NM[g.a]} ${e.as}, ${NM[g.h]} ${e.hs} (${e.txt})`}
+ // a game played later than first scheduled still counts
+ for(const e of rest){const g=due.find(g=>!S.fin[g.id]&&g.d<e.d&&g.h===e.h&&g.a===e.a);if(g&&put(g,e.hs,e.as,e.ot))n++}
+ const was=JSON.stringify(LV);LV=live;if(n)run();else if(JSON.stringify(live)!==was)draw();
+ const on=Object.keys(live).length,time=new Date().toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+ say(bad===days.length?`Live scores could not be reached. Using saved results through ${thru()}.`:`Scores from ESPN, checked ${time}. ${n?`${n} new ${n===1?'final':'finals'} added. `:''}${on?`${on} ${on===1?'game':'games'} in progress. `:''}${bad?'Some dates could not be loaded.':''}`)}
+$('refresh').onclick=check;say('Checking for new scores.');check();
+const iv=setInterval(()=>{if(!document.hidden)check()},12e4);signal.addEventListener('abort',()=>clearInterval(iv));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)check()},{signal});
+
+window.__dbg=()=>({R,G,RT,S});
+}
+let first='OKC';try{const t=localStorage.getItem('watchteam');if(SPORT[t])first=t}catch(e){}
+boot(first);
+}
+
+</script></body></html>
