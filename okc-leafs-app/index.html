@@ -86,9 +86,12 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid
 #hread{min-height:96px;margin-bottom:30px}#hread p{margin:0 0 6px}#hread div{display:flex;flex-wrap:wrap;gap:4px 20px;font-size:15px}#hread i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:7px;vertical-align:4px}
 .hd{margin-bottom:26px}#history h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 2px}.hd p{margin:0 0 8px;font-size:15px}
 .h{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(48px,auto);column-gap:4px;align-items:center;border-top:1px solid var(--line);padding:3px 0}.h>b{text-align:right}
-.h .i{width:44px;min-height:44px;padding:0;border:0;display:grid;place-items:center}.h .i i{width:20px;height:20px;border:1.5px solid var(--soft);border-radius:50%;font:600 13px/17px Barlow,sans-serif;text-align:center;color:var(--soft)}.h .i[aria-expanded=true] i{background:var(--yel);border-color:var(--yel);color:#000}
-.h p{grid-column:1/-1;margin:2px 0 12px;font-size:15px;line-height:1.5;color:var(--soft)}
+button.i{width:44px;min-height:44px;padding:0;border:0;display:grid;place-items:center}button.i i{width:20px;height:20px;border:1.5px solid var(--soft);border-radius:50%;font:600 13px/17px Barlow,sans-serif;text-align:center;color:var(--soft)}button.i[aria-expanded=true] i{background:var(--yel);border-color:var(--yel);color:#000}
+.x,.g .x{grid-column:1/-1;margin:2px 0 12px;font-size:15px;line-height:1.5;color:var(--soft)}
 .h strong{font:600 17px/1.3 Barlow,sans-serif;display:block}.h span{font-size:14px}.h b{font:700 24px/1 "Barlow Condensed",sans-serif;color:var(--soft)}.h.up b{color:#62bfff}.h.dn b{color:var(--org)}
+
+.g .w{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center}.g .w p{grid-column:auto}
+#big .b{grid-template-columns:52px minmax(0,1fr) 44px 52px;column-gap:8px}
 </style>
 <section class="band nv" id="history"><div class="in">
 <h2>Odds over time</h2><p class="soft" id="hh"></p>
@@ -222,9 +225,22 @@ function why(g){const r=root(g);
  const l=r===g.h?g.a:g.h,li=ix(l),ri=ix(r);
  if(li>=0&&ri>=0)return`The ${NM[l]} are ${gap(l)}; the ${NM[r]} are ${gap(r)}. A ${NM[l]} loss helps more${NHL?', best in regulation':''}.`;
  return li>=0?`The ${NM[l]} are ${gap(l)}, so ${NHL?'a regulation loss helps most':'any loss helps'}.`:''}
+// what an upcoming game is worth, and why it's a lot or a little
+const OX=new Set(),an=n=>n===8||n===11||n===18||(n>79&&n<90)?'an':'a',ibtn=(k,t)=>`<button class="i" data-i="${k}" aria-expanded="${OX.has(k)}" aria-label="Explain: ${t}"><i>i</i></button>`,xp=(k,x)=>`<p class="x"${OX.has(k)?'':' hidden'}>${x}</p>`;
+function ahead(g){const z=gi(),r=root(g),nm=t=>t===ME?T.s:'the '+NM[t],Cap=t=>t[0].toUpperCase()+t.slice(1),c0=[g.h,g.a].filter(t=>t!==ME&&ix(t)>=0);
+ if(!r)return c0.every(far)?`Neither result changes where ${T.s} finishes in the app's simulations.`:`Both teams are in the race with ${T.s}. Whichever one loses, the other gains, and the two effects cancel out.`;
+ const l=r===g.h?g.a:g.h,q=R.ph[G.indexOf(g)],win=r===g.h?q:1-q,pk=S.picks[g.id],c=pk?+(pk===r):win,gap=g.me?sw(g)*(g.h===ME?1:-1):Math.abs(sw(g)),P=R.P[z],o=v=>{v=Math.max(0,Math.min(1,v))*100;return v<.1?'under 0.1%':v>99.9?'over 99.9%':v.toFixed(1)+'%'},pct=Math.round(win*100),V=t=>t===ME?T.s+(t===r?' wins':' loses'):`the ${NM[t]} win`;
+ let x=`${Cap(nm(r))} ${r===ME?'has':'have'} ${an(pct)} ${pct}% chance to win. `;
+ if(tiny(g))return x+`Either way, ${T.s}'s chance of ${GOALS[z][2]} stays at about ${o(P)}. The pick is based on a very small difference in ${T.s}'s average finish.`;
+ x+=`If ${V(r)}, the chance of ${GOALS[z][2]} would be about ${o(P+(1-c)*gap/100)}. If ${r===ME?T.s+' loses':V(l)}, about ${o(P-c*gap/100)}. The gap between those is the ${num(gap)}-point swing. `;
+ const half=t=>{const v=Math.round(R.ahead[ix(t)]*100);return`The ${NM[t]} finish ahead of ${T.s} in ${v}% of simulations`};
+ if(g.me)x+=ix(l)>=0?`${T.tab} games matter most, and this one also affects the ${NM[l]}, another ${T.conf} team.`:`${T.tab} games matter most because they count directly in ${T.s}'s record.`;
+ else if(c0.length===2)x+=`${half(l)}. ${far(r)?`The ${NM[r]} are too far ${far(r)} ${T.s} for their result to matter.`:`The swing is smaller because the ${NM[r]}, also in the ${T.conf}, gain when they win.`}`;
+ else x+=`${half(c0[0])}. The closer that is to 50%, the more their games matter.`;
+ return x+(NHL?' An overtime result would move it less, because the loser still gets a point.':'')+(pk?' Today\'s odds include your pick for this game.':'')}
 function card(g){const r=root(g),fin=S.fin[g.id],w=fin||S.picks[g.id];
  const b=(t,home)=>`<button data-g="${g.id}" data-t="${t}" aria-pressed="${w===t}" ${fin?'disabled':''} class="${t===r?'root':''} ${w?(w===t?'won':'lost'):''}">${NM[t]}<small>${fin?(w===t?'Won':'Lost')+(S.ot[g.id]?' in OT':''):w===t?'Your pick':(home?'Home':'Away')+(t===r?' · root for':'')}</small></button>`;
- return`<div class="g"><div class="t">${b(g.a)}${b(g.h,1)}</div><div class="sw">${lab(g)}</div><p>${LV[g.id]&&!fin?`<b style="color:#fff">Live: ${LV[g.id]}</b><br>`:''}${why(g)}</p></div>`}
+ return`<div class="g"><div class="t">${b(g.a)}${b(g.h,1)}</div><div class="sw">${lab(g)}</div><div class="w"><p>${LV[g.id]&&!fin?`<b style="color:#fff">Live: ${LV[g.id]}</b><br>`:''}${why(g)}</p>${fin?'':ibtn('c'+g.id,NM[g.a]+' at '+NM[g.h])}</div>${fin?'':xp('c'+g.id,ahead(g))}</div>`}
 const rec=t=>`${R.B.w[t]}-${R.B.l[t]}${NHL?'-'+R.B.o[t]:''}`;
 function draw(){const i=gi(),B=R.B,x=$('days').parentNode.scrollLeft;
  const val=t=>NHL?B.pt[t]*100+B.cw[ix(t)]:B.w[t]/(B.w[t]+B.l[t]),place=[...W].sort((a,b)=>val(b)-val(a)).indexOf(ME)+1,ord=n=>n+(n>3&&n<21?'th':['th','st','nd','rd'][n%10]||'th');
@@ -245,7 +261,7 @@ function draw(){const i=gi(),B=R.B,x=$('days').parentNode.scrollLeft;
  let L=G.filter(g=>g.me===(who==='me')&&!S.fin[g.id]);const mx=Math.max(...L.map(g=>Math.abs(sw(g))),.01),tt=L.length;
  L.sort((a,b)=>sort==='imp'?Math.abs(sw(b))-Math.abs(sw(a))||Math.abs(b.sw[3])-Math.abs(a.sw[3]):a.d<b.d?-1:a.d>b.d?1:0);const cap=who==='me'?tt:40;L=L.slice(0,all?cap:10);
  $('big').innerHTML=L.map(g=>{const r=root(g),t=g.me?(g.h===ME?'vs. ':'at ')+NM[g.opp]:r?`${NM[r]} over ${NM[r===g.h?g.a:g.h]}`:`${NM[g.a]} at ${NM[g.h]}`,pr=p((g.h===ME?HCA:-HCA)+RT[ME]+S.adj-RT[g.opp]);
-  return`<div class="b"><span class="soft">${dt(g.d,short)}</span><div><strong>${t}</strong>${g.me?`<span class="soft"> · ${Math.round(pr*100)}% to win</span>`:''}<div class="bar"><i style="width:${Math.abs(sw(g))/mx*100}%"></i></div></div><span class="v"${tiny(g)?' style="font-size:16px"':''}>${tiny(g)?root(g)?'Slight':'Even':num(sw(g))}</span></div>`}).join('');
+  return`<div class="b"><span class="soft">${dt(g.d,short)}</span><div><strong>${t}</strong>${g.me?`<span class="soft"> · ${Math.round(pr*100)}% to win</span>`:''}<div class="bar"><i style="width:${Math.abs(sw(g))/mx*100}%"></i></div></div>${ibtn('b'+g.id,t)}<span class="v"${tiny(g)?' style="font-size:16px"':''}>${tiny(g)?root(g)?'Slight':'Even':num(sw(g))}</span>${xp('b'+g.id,ahead(g))}</div>`}).join('');
  $('more').hidden=tt<=10;$('more').textContent=all?'Show top 10':cap<tt?'Show 40':`Show all ${tt}`;
  $('riv').innerHTML=W.map((t,k)=>[t,R.ahead[k]]).filter(x=>x[0]!==ME).sort((a,b)=>b[1]-a[1]).map(([t,v])=>{const left=G.filter(g=>g.me&&g.opp===t&&!S.fin[g.id]).length,q=gap(t);
   return`<div class="b"><div><strong>${NM[t]} ${rec(t)}</strong><div class="soft">${q[0].toUpperCase()+q.slice(1)} · ${left} left vs. ${T.s}</div><div class="bar"><i style="width:${v*100}%"></i></div></div><span class="v">${pc(v)}%</span></div>`}).join('');
@@ -279,7 +295,7 @@ const f1=q=>q<.005?'<1%':q>.995?'>99%':(q<.1?(q*100).toFixed(1):Math.round(q*100
 const score=g=>{const o=g.ot?' (OT)':'';if(g.hs==null){const l=g.w===g.h?g.a:g.h;return`${NM[g.w]} beat ${NM[l]}${g.m?' by '+g.m:''}${o}`}const H=g.hs>g.as;return`${NM[H?g.h:g.a]} ${Math.max(g.hs,g.as)}, ${NM[H?g.a:g.h]} ${Math.min(g.hs,g.as)}${o}`};
 const tv=(g,z)=>g.v[z]+(g.s?g.s[z]:0);
 // why a result moved the odds a lot or a little
-function explain(g,z){const v=g.v[z],w=g.w,l=w===g.h?g.a:g.h,c=w===g.h?g.ph:1-g.ph,me=w===ME||l===ME,gap=Math.abs(v)/Math.max(.02,1-c),alt=gap*c,n=x=>x<.05?'less than 0.1':x.toFixed(1),up=v>0,nm=t=>t===ME?T.s:'the '+NM[t],Cap=t=>t[0].toUpperCase()+t.slice(1),pct=Math.round(c*100),an=n=>n===8||n===11||n===18||(n>79&&n<90)?'an':'a';
+function explain(g,z){const v=g.v[z],w=g.w,l=w===g.h?g.a:g.h,c=w===g.h?g.ph:1-g.ph,me=w===ME||l===ME,gap=Math.abs(v)/Math.max(.02,1-c),alt=gap*c,n=x=>x<.05?'less than 0.1':x.toFixed(1),up=v>0,nm=t=>t===ME?T.s:'the '+NM[t],Cap=t=>t[0].toUpperCase()+t.slice(1),pct=Math.round(c*100);
  const a=me&&l===ME?`${T.s} had ${an(100-pct)} ${100-pct}% chance to win. `:`${Cap(nm(w))} had ${an(pct)} ${pct}% chance to win. `;
  const st=g.s?g.s[z]:0,xs=Math.abs(st)<.05?'':` The score also changed how strong the app rates both teams, which ${st>0?'added':'cost'} ${v&&st>0===up&&Math.abs(v)>=.05?'another ':''}${n(Math.abs(st))}.`;
  if(g.s&&Math.abs(v)<.05)return a+`The result itself barely changed ${T.s}'s odds for this goal.`+xs;
@@ -304,7 +320,7 @@ function graph(all){const z=gi(),A=span==='all'?all:all.slice(-30),w=Math.max(28
 function hist(){const z=gi(),all=series();if(!all.length)return;$('hbusy').hidden=hdays().every(d=>HX.days[d]);graph(all);
  const seg=(id,k,L,c)=>$(id).innerHTML=L.map(x=>`<button data-${k}="${x[0]}" aria-pressed="${x[0]===c}">${x[1]}</button>`).join('');
  seg('hspan','span',[['all','Full season'],['30','Last 30 game days']],span);seg('hview','view',[['day','Day by day'],['big','Biggest moves']],view);
- const row=(a,t,v,x)=>`<div class="h ${cls(v)}"><div><strong>${t}</strong>${a?`<span class="soft">${a}</span>`:''}</div><button class="i" data-i="1" aria-expanded="false" aria-label="Explain: ${t}"><i>i</i></button><b>${sg(v)}</b><p hidden>${x}</p></div>`;let n;
+ const row=(a,t,v,x)=>`<div class="h ${cls(v)}"><div><strong>${t}</strong>${a?`<span class="soft">${a}</span>`:''}</div><button class="i" data-i="1" aria-expanded="false" aria-label="Explain: ${t}"><i>i</i></button><b>${sg(v)}</b><p class="x" hidden>${x}</p></div>`;let n;
  if(view==='day'){n=all.length;$('hdays').innerHTML=[...all].reverse().slice(0,allDays?999:4).map(x=>{const L=[...x.g].sort((a,b)=>Math.abs(tv(b,z))-Math.abs(tv(a,z))).filter(g=>NHL||Math.abs(g.v[z])>=.05||g===mine(x)),df=(x.P[z]-x.from[z])*100-L.reduce((a,g)=>a+tv(g,z),0);
    return`<div class="hd"><h3>${dt(x.d,{weekday:'short',month:'short',day:'numeric'})}</h3><p class="soft">${f1(x.from[z])} to ${f1(x.P[z])} for the day</p>${L.map(g=>row('',score(g),tv(g,z),explain(g,z))).join('')}${!NHL&&(Math.abs(df)>=.25||!L.length)?row('','Everything else',df,`This part isn't tied to one result. A lopsided win or loss changes how strong the app rates a team, and that shifts its odds in every game it has left. It also includes small games not listed here and the way several results combine.`):''}</div>`}).join('')}
  else{const L=all.flatMap(x=>x.g.map(g=>({g,d:x.d}))).sort((a,b)=>Math.abs(tv(b.g,z))-Math.abs(tv(a.g,z))).slice(0,30);n=L.length;$('hdays').innerHTML=(allDays?L:L.slice(0,10)).map(x=>row(dt(x.d,short),score(x.g),tv(x.g,z),explain(x.g,z))).join('')}
@@ -318,7 +334,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  else if(d.goal){S.goal=d.goal;draw();save()}else if(d.day){day=d.day;draw()}
  else if(d.g){if(S.picks[d.g]===d.t)delete S.picks[d.g];else S.picks[d.g]=d.t;run();document.querySelector(`[data-g="${d.g}"][data-t="${d.t}"]`)?.focus({preventScroll:true})}
  else if(d.who){who=d.who;all=false;draw()}else if(d.sort){sort=d.sort;draw()}
- else if(d.i){const x=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',x);b.parentNode.lastElementChild.hidden=!x}
+ else if(d.i){const x=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',x);b.closest('.h,.g,.b').querySelector('.x').hidden=!x;if(d.i!=='1')x?OX.add(d.i):OX.delete(d.i)}
  else if(d.span){span=d.span;pick=null;hist()}else if(d.view){view=d.view;allDays=false;hist()}else if(b.id==='hmore'){allDays=!allDays;hist()}else if(b.id==='jump')$('history').scrollIntoView();
  else if(b.id==='more'){all=!all;draw()}else if(b.id==='zero'){S.adj=0;run()}else if(b.id==='clear'){S.picks={};run()}
  else if(b.id==='undo'){S.fin={};S.mar={};S.ot={};S.sc={};S.miss={};seed();S.last=Date.now();say('Showing built-in results through December 29.');run()}},{signal});
