@@ -236,14 +236,15 @@ const OX=new Set(),an=n=>n===8||n===11||n===18||(n>79&&n<90)?'an':'a',ibtn=(k,t)
 function ahead(g){const z=gi(),r=root(g),nm=t=>t===ME?T.s:'the '+NM[t],Cap=t=>t[0].toUpperCase()+t.slice(1),c0=[g.h,g.a].filter(t=>t!==ME&&ix(t)>=0);
  if(!r)return c0.every(far)?`Neither result changes where ${T.s} finishes in the app's simulations.`:`Both teams are in the race with ${T.s}. Whichever one loses, the other gains, and the two effects cancel out.`;
  const l=r===g.h?g.a:g.h,q=R.ph[G.indexOf(g)],win=r===g.h?q:1-q,pk=S.picks[g.id],c=pk?+(pk===r):win,gap=g.me?sw(g)*(g.h===ME?1:-1):Math.abs(sw(g)),P=R.P[z],o=v=>{v=Math.max(0,Math.min(1,v))*100;return v<.1?'under 0.1%':v>99.9?'over 99.9%':v.toFixed(1)+'%'},pct=Math.round(win*100),V=t=>t===ME?T.s+(t===r?' wins':' loses'):`the ${NM[t]} win`;
- let x=`${Cap(nm(r))} ${r===ME?'has':'have'} ${an(pct)} ${pct}% chance to win. `;
+ let x=`As of now, ${nm(r)} ${r===ME?'has':'have'} ${an(pct)} ${pct}% chance to win. `;
  if(tiny(g))return x+`Either way, ${T.s}'s chance of ${GOALS[z][2]} stays at about ${o(P)}. The choice is based on a very small difference in ${T.s}'s average finish.`;
  x+=`If ${V(r)}, the chance of ${GOALS[z][2]} would be about ${o(P+(1-c)*gap/100)}. If ${r===ME?T.s+' loses':V(l)}, about ${o(P-c*gap/100)}. The gap between those is the ${num(gap)}-point impact. `;
  const half=t=>{const v=Math.round(R.ahead[ix(t)]*100);return`The ${NM[t]} finish ahead of ${T.s} in ${v}% of simulations`};
  if(g.me)x+=ix(l)>=0?`${T.tab} games matter most, and this one also affects the ${NM[l]}, another ${T.conf} team.`:`${T.tab} games matter most because they count directly in ${T.s}'s record.`;
  else if(c0.length===2)x+=`${half(l)}. ${far(r)?`The ${NM[r]} are too far ${far(r)} ${T.s} for their result to matter.`:`The impact is smaller because the ${NM[r]}, also in the ${T.conf}, gain when they win.`}`;
  else x+=`${half(c0[0])}. The closer that is to 50%, the more their games matter.`;
- return x+(NHL?' An overtime result would move it less, because the loser still gets a point.':'')+(pk?' Today\'s chances include your what-if for this game.':'')}
+ const wk=(new Date(g.d+'T12:00')-new Date(today+'T12:00'))/6048e5;
+ return x+(wk>1?` These numbers use today's standings and team strength, so they will change before ${dt(g.d,short)}.`:'')+(NHL?' An overtime result would move it less, because the loser still gets a point.':'')+(pk?' Today\'s chances include your what-if for this game.':'')}
 function card(g){const r=root(g),fin=S.fin[g.id],w=fin||S.picks[g.id];
  const b=(t,home)=>`<button data-g="${g.id}" data-t="${t}" aria-pressed="${w===t}" ${fin?'disabled':''} class="${t===r?'root':''} ${w?(w===t?'won':'lost'):''}">${NM[t]}<small>${fin?(w===t?'Won':'Lost')+(S.ot[g.id]?' in OT':''):w===t?'What if':(home?'Home':'Away')+(t===r?' · root for':'')}</small></button>`;
  return`<div class="g"><div class="t">${b(g.a)}${b(g.h,1)}</div><div class="sw">${lab(g)}</div><div class="w"><p>${LV[g.id]&&!fin?`<b style="color:#fff">Live: ${LV[g.id]}</b><br>`:''}${why(g)}</p>${fin?'':ibtn('c'+g.id,NM[g.a]+' at '+NM[g.h])}</div>${fin?'':xp('c'+g.id,ahead(g))}</div>`}
