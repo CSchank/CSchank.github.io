@@ -1,1 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Retro background maker</title>
+<meta name="claude:search" content="A background and wallpaper maker with retro 70s-style patterns: ribbons, waves, rings, sunbursts, arches, loops, tiles and scattered shapes. Pick a pattern, adjust its sliders, edit the colors, choose an aspect ratio and resolution, then download a PNG, JPG or SVG. A dark stage shows a live preview beside a light control panel. Also known as a wallpaper generator or pattern generator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Righteous&family=Rubik:wght@400;500;600&display=swap">
+<style>
+:root{--ink:#25231f;--paper:#fff;--soft:#efece6;--line:#8d877b;--red:#f94c42;--teal:#52c5be}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:light;background:var(--ink);color:var(--ink);font:16px/1.4 Rubik,system-ui,sans-serif;overflow:hidden;
+display:grid;grid-template:auto 36% minmax(0,1fr) auto/minmax(0,1fr)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:10px;background:var(--soft);padding:8px 14px;font-weight:500}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid #0a7d75;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;gap:8px;padding:8px 16px;color:#fff}
+h1{font:400 22px/1.05 Righteous,Rubik,sans-serif;margin:0;flex:1}
+header button{background:#45413a;color:#fff;padding:8px 12px}
+header button svg{display:block;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#stage{display:grid;place-items:center;overflow:hidden;margin:4px 16px 14px}
+#art{overflow:hidden;border-radius:4px}#art svg{display:block;width:100%;height:100%}
+@media(max-width:420px){h1{font-size:18px}}
+</style>
+<header>
+<h1>Background maker</h1>
+<button id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-3"/></svg></button>
+<button id="redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h3"/></svg></button>
+<button id="surprise">Surprise me</button>
+</header>
+<main id="stage"><div id="art" role="img" aria-label="Preview of your background"></div></main>
 
+<style>
+#panel{background:var(--paper);display:flex;flex-direction:column;border-radius:16px 16px 0 0;overflow:hidden}
+#tabs{display:flex;border-bottom:1px solid #d8d3c9}
+#tabs button{flex:1;background:none;border-radius:0;border-bottom:4px solid transparent;min-height:48px}
+#tabs [aria-selected=true]{border-color:var(--red);font-weight:600}
+.pane{overflow-y:auto;padding:16px;flex:1}
+h2{font-size:16px;font-weight:600;margin:22px 0 10px}.pane>h2:first-child{margin-top:0}
+#pats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#pats button{padding:0 0 6px;background:none;font-size:13px;border-radius:8px}
+#pats span{display:block;aspect-ratio:4/3;border-radius:8px;overflow:hidden;margin-bottom:5px}
+#pats svg{display:block;width:100%;height:100%}
+#pats [aria-pressed=true]{font-weight:600}#pats [aria-pressed=true] span{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--red)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) auto;font-size:15px;margin-top:10px}
+.sl input{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--red)}
+.sl output{font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips [aria-pressed=true]{background:var(--ink);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+#sw button{width:44px;padding:0;border:1px solid #0003}
+#sw [aria-pressed=true]{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ink)}
+#sw .add{background:#fff;border:2px dashed var(--line);font-size:22px}
+input[type=text],input[type=number]{height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:#fff;font-size:16px}
+#hex{width:112px}#pick{width:56px;height:44px;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff}
+#pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+#pals button{padding:0 0 6px;overflow:hidden;font-size:14px}
+#pals i{display:flex;height:34px;margin-bottom:6px}#pals b{flex:1}#pals b:first-child{flex:2}
+.wh{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;font-size:14px}.wh input{width:100%;display:block;margin-top:4px}.wh span{padding-bottom:12px}
+.hint{font-size:14px;color:#5b564c;margin:8px 0 0}
+footer{background:var(--paper);border-top:1px solid #d8d3c9;padding:10px 16px max(10px,env(safe-area-inset-bottom))}
+#go{width:100%;background:var(--red);color:var(--ink);font-weight:600;min-height:48px}
+#msg{margin:6px 0 0;font-size:14px}#msg:empty{display:none}
+@media(min-width:680px){body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) minmax(320px,390px)}
+header{grid-column:1/-1}#stage{grid-row:2/4;margin:8px 20px 24px}#panel{border-radius:16px 0 0 0}}
+</style>
+<section id="panel" aria-label="Controls">
+<div id="tabs" role="tablist">
+<button role="tab" id="t0" aria-controls="p0" aria-selected="true">Shapes</button>
+<button role="tab" id="t1" aria-controls="p1" aria-selected="false">Colors</button>
+<button role="tab" id="t2" aria-controls="p2" aria-selected="false">Size</button>
+</div>
+<div class="pane" id="p0" role="tabpanel" aria-labelledby="t0">
+<h2>Pattern</h2><div id="pats"></div>
+<h2>Adjust</h2><div id="ctl"></div>
+<div class="row"><button id="seed">Rearrange</button><button id="reset">Reset pattern</button></div>
+<h2>Corner rings</h2><div class="chips" id="corners"></div><div id="cctl"></div>
+</div>
+<div class="pane" id="p1" role="tabpanel" aria-labelledby="t1" hidden>
+<h2>Your colors</h2><div class="chips" id="sw"></div>
+<p class="hint" id="which"></p>
+<div class="row"><input type="color" id="pick" aria-label="Pick color"><input type="text" id="hex" maxlength="7" aria-label="Hex code" spellcheck="false" autocomplete="off">
+<button id="cl" aria-label="Move color earlier">←</button><button id="cr" aria-label="Move color later">→</button><button id="cx">Remove</button></div>
+<div class="row"><button id="shuf">Shuffle order</button><button id="swapbg">Swap with background</button></div>
+<h2>Palettes</h2><div id="pals"></div>
+</div>
+<div class="pane" id="p2" role="tabpanel" aria-labelledby="t2" hidden>
+<h2>Aspect ratio</h2><div class="chips" id="asp"></div>
+<h2>Resolution</h2><div class="chips" id="res"></div>
+<div class="wh" style="margin-top:14px"><label>Width in pixels<input type="number" id="w" min="64" max="8192" inputmode="numeric"></label><span>×</span><label>Height in pixels<input type="number" id="h" min="64" max="8192" inputmode="numeric"></label></div>
+<p class="hint" id="whint"></p>
+<h2>File type</h2><div class="chips" id="fmt"></div><p class="hint" id="fhint"></p>
+<div class="row"><button id="copy">Copy SVG code</button></div>
+</div>
+</section>
+<footer><button id="go">Download</button><p id="msg" role="status"></p></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i), f=n=>+n.toFixed(2), clamp=(v,a,b)=>Math.min(b,Math.max(a,v)), HEX=/^#[0-9a-f]{6}$/i;
+const S=(k,l,min,max,def)=>({k,l,min,max,def}), rot=S('rot','Rotation',-180,180,0), X=S('x','Move sideways',-50,50,0), Y=S('y','Move up or down',-50,50,0);
+const SH=[['circle','Circle'],['square','Square'],['triangle','Triangle'],['hexagon','Hexagon'],['star','Star'],['flower','Flower']];
+const at=(r,a)=>f(r*Math.cos(a))+' '+f(r*Math.sin(a));
+// Path for a named shape of radius r, centred on 0,0
+function shape(n,r){
+  if(n==='circle')return `M${f(-r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(2*r)} 0a${f(r)} ${f(r)} 0 1 0 ${f(-2*r)} 0Z`;
+  const poly=(c,off,rad)=>'M'+Array.from({length:c},(_,i)=>at(rad(i),off+i*2*Math.PI/c)).join('L')+'Z';
+  if(n==='square')return poly(4,Math.PI/4,()=>r*1.25);
+  if(n==='triangle')return poly(3,-Math.PI/2,()=>r*1.4);
+  if(n==='hexagon')return poly(6,0,()=>r*1.1);
+  if(n==='star')return poly(10,-Math.PI/2,i=>i%2?r*.58:r*1.25);
+  let d='M'+at(r*.8,-Math.PI/8);
+  for(let i=0;i<8;i++)d+=`A${f(r*.32)} ${f(r*.32)} 0 0 1 `+at(r*.8,-Math.PI/8+(i+1)*Math.PI/4);
+  return d+'Z';
+}
+const P=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const L=(d,c,w)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${f(w)}"/>`;
+function grid(E,s,draw,sy=s){ // cells that can touch the canvas at any rotation
+  let o='';const lim=E/2+s*1.5,a=Math.ceil(lim/s),b=Math.ceil(lim/sy);
+  for(let j=-b;j<=b;j++)for(let i=-a;i<=a;i++){const v=draw(i,j);if(Math.hypot(i*s,j*sy)<lim)o+=v}
+  return o;
+}
+// Each pattern: name, settings, draw(settings, colors, background, extent, random, id)
+const PAT={
+ribbon:{n:'Ribbon',c:[S('w','Stripe width',15,160,80),S('g','Gap between stripes',0,80,0),S('size','Step height',0,1600,600),S('r','Bend softness',0,300,60),S('rep','Ribbons',1,7,1),S('sp','Space between ribbons',0,400,120),rot,X,Y],
+ d(p,c,bg,E){const n=c.length,q=p.w+p.g,t=(n*q-p.g)/2,R=t+p.r,h=Math.max(p.size/2,R),s=2*t+p.sp;let o='';
+  for(let j=0;j<p.rep;j++){const m=f((j-(p.rep-1)/2)*s);o+=`<g transform="translate(${m} ${m})">`;
+   c.forEach((k,i)=>{const d=(i-(n-1)/2)*q,a=f(R+d),b=f(R-d);
+    o+=L(`M${f(-3*E)} ${f(h+d)}H${f(-R)}A${a} ${a} 0 0 0 ${f(d)} ${f(h-R)}V${f(R-h)}A${b} ${b} 0 0 1 ${f(R)} ${f(d-h)}H${f(3*E)}`,k,p.w+(p.g?0:1))});
+   o+='</g>'}return o}},
+waves:{n:'Waves',c:[S('w','Stripe width',10,160,50),S('g','Gap between stripes',0,80,0),S('amp','Wave height',0,400,150),S('len','Wave length',150,2000,800),S('rep','Sets of stripes',1,12,3),S('sp','Space between sets',0,500,120),rot,X,Y],
+ d(p,c,bg,E){const q=p.w+p.g,T=c.length*q-p.g,s=T+p.sp,H=p.len/2,n=Math.ceil(E*1.1/H/2)*2,x0=f(-n*H);let o='';
+  const edge=(y,k)=>{o+=P(`M${x0} ${f(y)}q${f(H/2)} ${f(-p.amp)} ${f(H)} 0`+`t${f(H)} 0`.repeat(2*n-1)+`V${f(2*E)}H${x0}Z`,k)};
+  for(let j=0;j<p.rep;j++){let y=(j-(p.rep-1)/2)*s-T/2;c.forEach((k,i)=>{edge(y,k);y+=p.w;if(p.g||i===c.length-1)edge(y,bg);y+=p.g})}return o}},
+rings:{n:'Rings',c:[{k:'sh',l:'Shape',opts:SH,def:'circle'},S('w','Stripe width',10,160,60),S('g','Gap between stripes',0,80,0),S('hole','Center size',0,500,80),S('rep','Repeats',1,12,2),S('sp','Space between repeats',0,300,60),rot,X,Y],
+ d(p,c,bg){let r=p.hole,l=[[r,bg]];for(let j=0;j<p.rep;j++){c.forEach((k,i)=>{r+=p.w;l.push([r,k]);if(p.g&&i<c.length-1){r+=p.g;l.push([r,bg])}});if(p.sp){r+=p.sp;l.push([r,bg])}}
+  if(p.sp)l.pop();return l.reverse().filter(a=>a[0]>0).map(a=>P(shape(p.sh,a[0]),a[1])).join('')}},
+burst:{n:'Sunburst',c:[S('rep','Repeats',1,16,5),S('gap','Background rays',0,3,1),S('tw','Swirl',-120,120,0),S('hole','Center disc',0,400,120),rot,X,Y],
+ d(p,c,bg,E){const l=c.concat(Array(p.gap).fill(null)),n=l.length*p.rep,A=2*Math.PI/n,R=E*1.5,tw=p.tw*Math.PI/180;let o='';
+  for(let i=0;i<n;i++){const k=l[i%l.length];if(!k)continue;const a=i*A-Math.PI/2,b=a+A;
+   o+=P(n===1?shape('circle',R):`M0 0Q${at(R/3,a-tw)} ${at(R,a)}${Array.from({length:4},(_,m)=>`A${f(R)} ${f(R)} 0 0 1 ${at(R,a+A*(m+1)/4)}`).join('')}Q${at(R/3,b-tw)} 0 0Z`,k)}
+  return o+(p.hole?P(shape('circle',p.hole),bg)+P(shape('circle',p.hole*.8),c[0]):'')}},
+arches:{n:'Arches',c:[S('size','Arch size',80,600,200),S('fill','Stripe thickness',30,100,100),S('ov','Row overlap',0,60,50),rot],
+ d(p,c,bg,E,rnd,id){const R=p.size,n=c.length,st=R/(n+.6);let g=P(shape('circle',R),bg);
+  c.forEach((k,i)=>{const o=R-i*st;g+=P(shape('circle',o),k)+(p.fill<100||i===n-1?P(shape('circle',o-st*p.fill/100),bg):'')});
+  const sy=R*(1-p.ov/100);
+  return `<defs><g id="${id}">${g}</g></defs>`+grid(E,2*R,(i,j)=>`<use href="#${id}" x="${f((i+(j&1)/2)*2*R)}" y="${f(j*sy)}"/>`,sy)}},
+loops:{n:'Loops',c:[S('size','Tile size',90,600,240),S('t','Line thickness',10,40,36),rot],seed:1,
+ d(p,c,bg,E,rnd,id){const s=p.size,h=s/2,n=c.length;let g='';
+  c.forEach((k,i)=>g+=L(`M0 ${-h-1}V${-h}A${h} ${h} 0 0 1 ${-h} 0H${-h-1}M0 ${h+1}V${h}A${h} ${h} 0 0 1 ${h} 0H${h+1}`,k,s*p.t/100*(1-i/n)));
+  return `<defs><g id="${id}">${g}</g></defs>`+grid(E,s,(i,j)=>`<use href="#${id}" transform="translate(${f(i*s)} ${f(j*s)})${rnd()<.5?' rotate(90)':''}"/>`)}},
+tiles:{n:'Tiles',c:[S('size','Tile size',90,600,250),S('g','Gap between tiles',0,60,0),rot],seed:1,
+ d(p,c,bg,E,rnd){const s=p.size,z=s-p.g,h=f(z/2),e=p.g?h:h+.5,t=f(z),all=[...new Set(c.concat(bg))],K=[`M${-h} ${-h}H${h}A${t} ${t} 0 0 1 ${-h} ${h}Z`,`M${-h} ${-h}H${h}A${h} ${h} 0 0 1 ${-h} ${-h}Z`,shape('circle',z*.36),`M${-h} ${-h}H${h}L${-h} ${h}Z`,`M${-h} ${-h}A${t} ${t} 0 0 1 ${h} ${h}A${t} ${t} 0 0 1 ${-h} ${-h}Z`];
+  return grid(E,s,(i,j)=>{const a=all[rnd()*all.length|0],r=all.filter(k=>k!==a),b=r.length?r[rnd()*r.length|0]:a,k=K[rnd()*K.length|0],q=(rnd()*4|0)*90;
+   return `<g transform="translate(${f(i*s)} ${f(j*s)}) rotate(${q})">${P(`M${-e} ${-e}H${e}V${e}H${-e}Z`,a)}${P(k,b)}</g>`})}},
+scatter:{n:'Scatter',c:[{k:'sh',l:'Shape',opts:[['mix','Mix'],...SH],def:'mix'},S('size','Shape size',10,250,65),S('sp','Spacing',80,600,190),S('j','Randomness',0,100,60),S('v','Size variation',0,90,40),rot],seed:1,
+ d(p,c,bg,E,rnd){return grid(E,p.sp,(i,j)=>{const a=rnd(),b=rnd(),q=rnd(),z=rnd(),k=rnd(),m=rnd(),J=p.j/100*p.sp;
+   const n=p.sh==='mix'?SH[m*SH.length|0][0]:p.sh;
+   return `<path transform="translate(${f((i+(j&1)/2)*p.sp+(a-.5)*J)} ${f(j*p.sp+(b-.5)*J)}) rotate(${f(q*360*p.j/100)})" d="${shape(n,p.size*(1-z*p.v/100))}" fill="${c[k*c.length|0]}"/>`})}}
+};
+const PALS=[['Teal and tangerine','52c5be','25231f f94c42 ee9843 dec696'],['Harvest','f6e7c8','7a2e3a d4552d eda52f 2f6b5e'],['Avocado kitchen','f3edc9','4d5b22 8c9a2e d9a321 b5541c'],['Roller disco','2b1548','ff4f9a ff9a3c ffe066 45d9d0'],['Sea glass','f1faf6','0b4f5c 1f8a8a 7cc8b5 f2b872'],['Desert dusk','35213f','8a3b5c d9604c f4a259 f7d9a8'],['Orange soda','ff8a1f','fff3d6 ffd23f e63922 7a1f1f'],['Blue jeans','dfe9f2','1c2f52 35598f 7fa6cf e2703a'],['Sherbet','fff0f3','ff8fa3 ffc27a fff07a 9be3c8'],['Ink and paper','ffffff','111111 555555 999999 d4d4d4'],['Forest cabin','1d3029','e8dcc0 c98a3b a3432b 5f8f6b'],['Primary','fbf7ec','e0332c f7b81a 1f5fbf 15171c']].map(([n,b,c])=>({n,bg:'#'+b,c:c.split(' ').map(x=>'#'+x)}));
+const ASP=[['16:9','Desktop'],['9:16','Story'],['9:19.5','Phone'],['1:1','Square'],['4:5','Portrait post'],['4:3','Tablet'],['3:4','Tablet tall'],['3:2','Photo'],['2:3','Poster'],['21:9','Ultrawide'],['custom','Custom']];
+const RES=[[720,'HD'],[1080,'Full HD'],[1440,'QHD'],[2160,'4K'],[4320,'8K']], FM=[['png','PNG'],['jpg','JPG'],['svg','SVG']];
+const CO=[['none','None'],['a','Top left + bottom right'],['b','Top right + bottom left'],['all','All four']], CS=S('cs','Ring size',100,900,325);
+const defs=k=>Object.fromEntries(PAT[k].c.map(c=>[c.k,c.def]));
+const fresh=()=>({pat:'ribbon',p:Object.fromEntries(Object.keys(PAT).map(k=>[k,defs(k)])),bg:PALS[0].bg,c:[...PALS[0].c],seed:7,co:'a',cs:325,asp:'16:9',w:1920,h:1080,fmt:'png'});
+// Keep only valid values from anything saved earlier
+function clean(o){const s=fresh();if(!o||typeof o!=='object')return s;
+  if(Object.hasOwn(PAT,o.pat))s.pat=o.pat;
+  for(const k in PAT)for(const c of PAT[k].c){const v=o.p?.[k]?.[c.k];if(c.opts?c.opts.some(x=>x[0]===v):Number.isFinite(v))s.p[k][c.k]=c.opts?v:clamp(v,c.min,c.max)}
+  if(HEX.test(o.bg))s.bg=o.bg;if(Array.isArray(o.c)){const c=o.c.filter(x=>HEX.test(x)).slice(0,8);if(c.length)s.c=c}
+  if(Number.isFinite(o.seed))s.seed=o.seed;if(CO.some(x=>x[0]===o.co))s.co=o.co;if(Number.isFinite(o.cs))s.cs=clamp(o.cs,CS.min,CS.max);
+  if(ASP.some(x=>x[0]===o.asp))s.asp=o.asp;for(const k of['w','h'])if(Number.isFinite(o[k]))s[k]=clamp(Math.round(o[k]),64,8192);if(FM.some(x=>x[0]===o.fmt))s.fmt=o.fmt;return s}
+function rng(a){return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// The short side is always 1000 units, so a design looks the same at every resolution
+function draw(s,pw,ph,id,size){const m=Math.min(pw,ph),W=f(1000*pw/m),H=f(1000*ph/m),E=Math.hypot(W,H),p=s.p[s.pat];
+  let o=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}"${size?` width="${pw}" height="${ph}"`:''} preserveAspectRatio="none"><rect width="${W}" height="${H}" fill="${s.bg}"/>`;
+  o+=`<g transform="translate(${f(W/2+(p.x||0)/100*W)} ${f(H/2+(p.y||0)/100*H)}) rotate(${p.rot})">${PAT[s.pat].d(p,s.c,s.bg,E,rng(s.seed),id)}</g>`;
+  if(s.co!=='none'){const n=s.c.length,ring=(x,y,c)=>`<g transform="translate(${x} ${y})">${c.map((k,i)=>P(shape('circle',s.cs*(1-.62*i/n)),k)).join('')}${P(shape('circle',s.cs*.38),s.bg)}</g>`,r=[...s.c].reverse();
+   if(s.co!=='b')o+=ring(0,0,s.c)+ring(W,H,r);if(s.co!=='a')o+=ring(W,0,s.c)+ring(0,H,r)}
+  return o+'</svg>'}
+
+let st,hist=[],pos=-1,sel=0,tab=0,timer,raf,busy=false;
+const KEY='retro-bg-v1';
+const chips=(el,l,cur,sub)=>{el.innerHTML=l.map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==cur}">${sub?sub(k,n):n}</button>`).join('')};
+const slider=(c,v,id)=>`<label class="sl" for="${id}"><span>${c.l}</span><output>${v}</output><input type="range" id="${id}" data-k="${c.k}" min="${c.min}" max="${c.max}" value="${v}"></label>`;
+function fit(){const b=$('stage'),k=Math.min(b.clientWidth/st.w,b.clientHeight/st.h);$('art').style.width=Math.max(1,st.w*k)+'px';$('art').style.height=Math.max(1,st.h*k)+'px'}
+function paint(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{$('art').innerHTML=draw(st,st.w,st.h,'m');fit()})}
+function thumbs(){for(const k in PAT)$('pats').querySelector(`[data-k=${k}] span`).innerHTML=draw({...st,pat:k,p:{[k]:defs(k)},co:'none'},1600,1200,'t'+k)}
+function label(){$('go').textContent=busy?'Making your file…':`Download ${st.fmt.toUpperCase()}, ${st.w} × ${st.h}`;$('go').disabled=busy;$('undo').disabled=pos<1;$('redo').disabled=pos>=hist.length-1}
+function colors(){sel=Math.min(sel,st.c.length-1);const v=sel<0?st.bg:st.c[sel];
+  $('sw').innerHTML=[st.bg,...st.c].map((c,i)=>`<button data-i="${i-1}" style="background:${c}" aria-pressed="${i-1===sel}" aria-label="${i?'Stripe color '+i:'Background'} ${c}"></button>`).join('')+(st.c.length<8?'<button class="add" data-i="add" aria-label="Add a color">+</button>':'');
+  $('which').textContent=sel<0?'Editing the background':`Editing color ${sel+1} of ${st.c.length}`;$('pick').value=v;if(document.activeElement!==$('hex'))$('hex').value=v;
+  $('cl').disabled=sel<1;$('cr').disabled=sel<0||sel>=st.c.length-1;$('cx').disabled=sel<0||st.c.length<2;$('swapbg').disabled=sel<0}
+function sizes(){const sh=Math.min(st.w,st.h);chips($('asp'),ASP,st.asp,(k,n)=>k==='custom'?n:`${n} ${k}`);chips($('res'),RES,sh,(k,n)=>n);
+  for(const k of['w','h'])if(document.activeElement!==$(k))$(k).value=st[k];
+  $('whint').textContent=st.asp==='custom'?'Set any width and height, from 64 to 8192 pixels.':`Change one and the other follows to keep ${st.asp}. Choose Custom to set both.`;
+  chips($('fmt'),FM,st.fmt);$('fhint').textContent={png:'Sharp edges and exact colors. Best for wallpapers.',jpg:'Opens anywhere. Edges are slightly softer than PNG.',svg:'Vector file that scales to any size and stays editable.'}[st.fmt]}
+function controls(){const p=st.p[st.pat];
+  for(const b of $('pats').children)b.setAttribute('aria-pressed',b.dataset.k===st.pat);
+  $('ctl').innerHTML=PAT[st.pat].c.map(c=>c.opts?`<div class="chips" data-o="${c.k}" role="group" aria-label="${c.l}">${c.opts.map(([k,n])=>`<button data-k="${k}" aria-pressed="${p[c.k]===k}">${n}</button>`).join('')}</div>`:slider(c,p[c.k],'s-'+c.k)).join('');
+  $('seed').hidden=!PAT[st.pat].seed;chips($('corners'),CO,st.co);$('cctl').innerHTML=st.co==='none'?'':slider(CS,st.cs,'s-cs')}
+function all(){controls();colors();sizes();thumbs();paint();label()}
+function save(){clearTimeout(timer);timer=0;const j=JSON.stringify(st);if(j!==hist[pos]){hist=hist.slice(Math.max(0,pos-80),pos+1);hist.push(j);pos=hist.length-1}try{localStorage.setItem(KEY,j)}catch{}label()}
+const later=()=>{clearTimeout(timer);timer=setTimeout(save,300)};
+function go(d){if(timer)save();if(!hist[pos+d])return;pos+=d;st=clean(JSON.parse(hist[pos]));try{localStorage.setItem(KEY,hist[pos])}catch{}all()}
+const on=(id,fn)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)fn(b.dataset.k,b)});
+
+$('pats').innerHTML=Object.keys(PAT).map(k=>`<button data-k="${k}"><span></span>${PAT[k].n}</button>`).join('');
+$('pals').innerHTML=PALS.map((p,i)=>`<button data-k="${i}"><i>${[p.bg,...p.c].map(c=>`<b style="background:${c}"></b>`).join('')}</i>${p.n}</button>`).join('');
+const show=n=>{tab=n;for(let i=0;i<3;i++){$('p'+i).hidden=i!==n;$('t'+i).setAttribute('aria-selected',i===n);$('t'+i).tabIndex=i===n?0:-1}};
+for(let i=0;i<3;i++)$('t'+i).onclick=()=>show(i);
+$('tabs').onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:2}[e.key];if(d){show((tab+d)%3);$('t'+tab).focus()}};
+on('pats',k=>{st.pat=k;controls();paint();save()});
+$('ctl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.p[st.pat][b.parentNode.dataset.o]=b.dataset.k;controls();paint();save()});
+$('ctl').addEventListener('input',e=>{st.p[st.pat][e.target.dataset.k]=+e.target.value;e.target.previousElementSibling.value=e.target.value;paint();later()});
+$('cctl').addEventListener('input',e=>{st.cs=+e.target.value;e.target.previousElementSibling.value=st.cs;paint();later()});
+on('corners',k=>{st.co=k;controls();paint();save()});
+on('seed',()=>{st.seed=Math.random()*1e9|0;paint();thumbs();save()});
+on('reset',()=>{st.p[st.pat]=defs(st.pat);controls();paint();save()});
+$('sw').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==='add'){st.c.push(PALS.flatMap(p=>p.c).find(c=>!st.c.includes(c)&&c!==st.bg));sel=st.c.length-1;recol()}else{sel=+b.dataset.i;colors()}});
+const recol=()=>{colors();thumbs();paint();later()};
+const setc=v=>{if(sel<0)st.bg=v;else st.c[sel]=v;recol()};
+$('pick').addEventListener('input',e=>setc(e.target.value));
+$('hex').addEventListener('input',e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(HEX.test(v))setc(v.toLowerCase())});
+$('hex').addEventListener('blur',()=>setTimeout(colors));
+const move=d=>{const c=st.c;[c[sel],c[sel+d]]=[c[sel+d],c[sel]];sel+=d;recol()};
+on('cl',()=>move(-1));on('cr',()=>move(1));on('cx',()=>{st.c.splice(sel,1);recol()});
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+on('shuf',()=>{const o=st.c.join();for(let i=0;i<9&&st.c.join()===o;i++)mix(st.c);recol()});
+on('swapbg',()=>{[st.bg,st.c[sel]]=[st.c[sel],st.bg];recol()});
+on('pals',k=>{st.bg=PALS[k].bg;st.c=[...PALS[k].c];recol()});
+const ratio=()=>{const[a,b]=st.asp.split(':').map(Number);return a/b};
+function setShort(n){const r=st.asp==='custom'?st.w/st.h:ratio();let w=r>=1?n*r:n,h=r>=1?n:n/r;const k=Math.min(1,8192/Math.max(w,h));st.w=clamp(Math.round(w*k),64,8192);st.h=clamp(Math.round(h*k),64,8192)}
+on('asp',k=>{const n=Math.min(st.w,st.h);st.asp=k;if(k!=='custom')setShort(n);sizes();paint();save()});
+on('res',k=>{setShort(+k);sizes();paint();save()});
+for(const k of['w','h']){$(k).addEventListener('input',e=>{const v=Math.round(+e.target.value);if(!(v>=64&&v<=8192))return;st[k]=v;
+  if(st.asp!=='custom'){const r=ratio();if(k==='w')st.h=clamp(Math.round(v/r),64,8192);else st.w=clamp(Math.round(v*r),64,8192)}sizes();paint();later()});
+  $(k).addEventListener('blur',()=>{if(st.asp!=='custom'){const r=ratio();if(Math.abs(st.w/st.h-r)/r>.02)setShort(Math.min(st.w,st.h))}setTimeout(()=>{sizes();paint();later()})})}
+on('fmt',k=>{st.fmt=k;sizes();save()});
+on('undo',()=>go(-1));on('redo',()=>go(1));
+addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='z'&&!/^(text|number)$/.test(e.target.type)){e.preventDefault();go(e.shiftKey?1:-1)}});
+on('surprise',()=>{const R=(a,b)=>Math.round(a+Math.random()*(b-a)),ks=Object.keys(PAT).filter(k=>k!==st.pat),k=ks[R(0,ks.length-1)],p=st.p[k]=defs(k),pal=PALS[R(0,PALS.length-1)];
+  for(const c of PAT[k].c){if(c.opts)p[c.k]=c.opts[R(0,c.opts.length-1)][0];else if(c.k==='rot')p.rot=[0,0,45,-45,90,30,-20][R(0,6)];else if(c.k==='x'||c.k==='y')p[c.k]=Math.random()<.5?0:R(-40,40);else if(c.k==='g')p.g=Math.random()<.6?0:R(5,30);else p[c.k]=R(Math.max(c.min,c.def*.6),Math.min(c.max,c.def*1.6+1))}
+  Object.assign(st,{pat:k,bg:pal.bg,c:mix([...pal.c]),seed:R(1,1e9),co:Math.random()<.3?'ab'[R(0,1)]:'none'});all();save()});
+
+const say=t=>{$('msg').textContent=t};
+const dl=(async()=>{try{return await self.claude?.use?.('downloads')||null}catch{return null}})();
+async function raster(){
+  const u=URL.createObjectURL(new Blob([draw(st,st.w,st.h,'x',true)],{type:'image/svg+xml'})),im=new Image(),cv=document.createElement('canvas');
+  try{await new Promise((y,n)=>{im.onload=y;im.onerror=()=>n(new Error('image'));im.src=u});
+    cv.width=st.w;cv.height=st.h;const x=cv.getContext('2d');if(!x)throw{code:'canvas'};x.drawImage(im,0,0,st.w,st.h);
+    let a=0;try{a=x.getImageData(st.w-1,st.h-1,1,1).data[3]}catch{}if(!a)throw{code:'canvas'};
+    const b=await new Promise(y=>cv.toBlob(y,st.fmt==='jpg'?'image/jpeg':'image/png',.95));if(!b)throw{code:'canvas'};return b
+  }finally{URL.revokeObjectURL(u);cv.width=cv.height=0}}
+on('go',async()=>{if(busy)return;busy=true;say('');label();
+  try{const name=`retro-${st.pat}-${st.w}x${st.h}.${st.fmt}`,data=st.fmt==='svg'?draw(st,st.w,st.h,'x',true):await raster();
+    const d=await Promise.race([dl,new Promise(r=>setTimeout(r,10000,null))]);
+    if(!self.claude){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type:{png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml'}[st.fmt]}));
+      a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);say('Downloading '+name)}
+    else if(!d)say('Downloads aren’t available in this view. Open this page in Claude while signed in, or use Copy SVG code under Size.');
+    else{await d.save({filename:name,data});say('Saved '+name)}
+  }catch(e){const c=e?.code;say(c==='declined'?'Download canceled.':c==='canvas'?'That size is too big for this device. Pick a smaller resolution, or choose SVG, which scales to any size.':c==='rate_limited'?'A download is already waiting. Try again in a moment.':c==='host_unavailable'?'This app can’t save files. Open the page in a browser to download.':'The download didn’t work. Try again, or choose another file type.')}
+  busy=false;label()});
+on('copy',async()=>{try{await navigator.clipboard.writeText(draw(st,st.w,st.h,'x',true));say('SVG code copied.')}catch{say('Copying was blocked. Download the SVG instead.')}});
+
+function start(d){let o=d?.st;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}st=clean(o);if(d?.tab>0&&d.tab<3)tab=d.tab;show(tab);save();all()}
+start();
+const h=self.claude?.hot;h?.snapshot?.(()=>({st,tab}));h?.ready?.(d=>{if(d?.st)start(d)});
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+}
+</script>
+</body>
+</html>
